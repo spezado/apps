@@ -16,7 +16,7 @@ permissions:
   contents: read
 
 env:
-  FLUTTER_VERSION: 3.47.8
+  FLUTTER_VERSION: 3.50.0
 
 jobs:
   # What the tag would release: a commit of main whose run of ci.yml passed, with the tag's version everywhere. Waits

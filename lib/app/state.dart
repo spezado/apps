@@ -7,7 +7,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:ui';
 
-import 'package:flutter/material.dart';
+import 'package:kernoid_ui/ui.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -31,7 +31,7 @@ class AppState extends ChangeNotifier {
           ),
       lang =
           _preferences.getString(_langKey) ?? (PlatformDispatcher.instance.locale.languageCode == 'de' ? 'de' : 'en'),
-      theme = ThemeMode.values.asNameMap()[_preferences.getString(_themeKey)] ?? ThemeMode.system {
+      theme = KThemeMode.values.asNameMap()[_preferences.getString(_themeKey)] ?? KThemeMode.system {
     final address = Uri.tryParse(_preferences.getString(_addressKey) ?? '');
     if (address != null && token != null) {
       _connect(address, token);
@@ -101,7 +101,7 @@ class AppState extends ChangeNotifier {
   final Secrets _secrets;
 
   String lang;
-  ThemeMode theme;
+  KThemeMode theme;
   Screen page = Screen.overview;
   int year = DateTime.now().year;
 
@@ -161,7 +161,10 @@ class AppState extends ChangeNotifier {
   }
 
   /// The address paired with, or the default.
-  Uri get address => Uri.tryParse(_preferences.getString(_addressKey) ?? '') ?? defaultAddress;
+  Uri get address {
+    final kept = _preferences.getString(_addressKey);
+    return kept == null || kept.isEmpty ? defaultAddress : Uri.tryParse(kept) ?? defaultAddress;
+  }
 
   Future<void> loadBooks() async {
     final api = this.api;
@@ -198,7 +201,7 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  void setTheme(ThemeMode to) {
+  void setTheme(KThemeMode to) {
     theme = to;
     _preferences.setString(_themeKey, to.name);
     notifyListeners();

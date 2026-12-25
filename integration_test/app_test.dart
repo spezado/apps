@@ -10,10 +10,10 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
-import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:kernoid_ui/ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:spezado/app/app.dart';
 import 'package:spezado/app/state.dart';
@@ -52,7 +52,7 @@ void main() {
   }
 
   Future<void> go(WidgetTester tester, String page) async {
-    final menu = find.byTooltip('Open navigation menu');
+    final menu = find.byWidgetPredicate((w) => w is KMenuButton && const {'Pages', 'Seiten'}.contains(w.tooltip));
     if (menu.evaluate().isNotEmpty) {
       await tester.tap(menu);
       await settle(tester);
@@ -78,28 +78,28 @@ void main() {
       await settle(tester);
     }
     await picture(tester, '01-pair');
-    await tester.enterText(find.widgetWithText(TextFormField, 'Address of spezado'), address);
-    await tester.enterText(find.widgetWithText(TextFormField, 'Pairing code'), code);
-    await tester.tap(find.widgetWithText(FilledButton, 'Pair'));
+    await tester.enterText(find.widgetWithText(KTextFormField, 'Address of spezado'), address);
+    await tester.enterText(find.widgetWithText(KTextFormField, 'Pairing code'), code);
+    await tester.tap(find.widgetWithText(KButton, 'Pair'));
     await until(tester, find.text('Set up the books'));
     expect(await tester.runAsync(Secrets().token), isNotNull, reason: 'the token in the keychain');
     expect(preferences.getKeys().where((key) => key.contains('token')), isEmpty);
 
     await picture(tester, '02-set-up');
-    await tester.enterText(find.widgetWithText(TextFormField, 'Name'), 'Erika Mustermann');
-    await tester.tap(find.widgetWithText(FilledButton, 'Set up'));
+    await tester.enterText(find.widgetWithText(KTextFormField, 'Name'), 'Erika Mustermann');
+    await tester.tap(find.widgetWithText(KButton, 'Set up'));
     await until(tester, find.text('Next advance VAT return'));
     await picture(tester, '03-overview');
 
     await go(tester, 'Book');
-    await tester.enterText(find.widgetWithText(TextFormField, 'Text'), 'Consulting');
-    await tester.enterText(find.widgetWithText(TextFormField, 'Account'), '8400');
+    await tester.enterText(find.widgetWithText(KTextFormField, 'Text'), 'Consulting');
+    await tester.enterText(find.widgetWithText(KTextFormField, 'Account'), '8400');
     await settle(tester);
     await tester.tap(find.text('8400').last);
     await settle(tester);
-    await tester.enterText(find.widgetWithText(TextFormField, 'Gross amount'), '1190');
+    await tester.enterText(find.widgetWithText(KTextFormField, 'Gross amount'), '1190');
     await picture(tester, '04-book');
-    await tester.tap(find.widgetWithText(FilledButton, 'Book').last);
+    await tester.tap(find.widgetWithText(KButton, 'Book').last);
     await until(tester, find.text('Booked.'));
 
     await go(tester, 'Journal');
@@ -123,10 +123,18 @@ void main() {
     }
 
     state.setLang('de');
-    state.setTheme(ThemeMode.dark);
+    state.setTheme(KThemeMode.dark);
+    await settle(tester);
     await go(tester, 'Übersicht');
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 600)));
     await picture(tester, '14-overview-de-dark');
+
+    // A narrow window: the pages in a menu.
+    await tester.binding.setSurfaceSize(const Size(420, 860));
+    await go(tester, 'Journal');
+    await until(tester, find.text('Consulting'));
+    await picture(tester, '15-journal-narrow');
+    await tester.binding.setSurfaceSize(null);
     // ignore: avoid_print
     print('PICTURES ${pictures.path}');
   });

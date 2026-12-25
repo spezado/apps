@@ -2,8 +2,7 @@
 // The first start on the desktop: install spezado on this device – downloaded, checked, started with its icon in the
 // menu bar, paired at once – or connect to a spezado that runs already.
 
-import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:kernoid_ui/ui.dart';
 
 import '../app/state.dart';
 import '../install/installer.dart';
@@ -55,7 +54,8 @@ class _WelcomePageState extends State<WelcomePage> {
       return Column(
         children: [
           if (_failure case final failure?)
-            Material(
+            ColoredBox(
+              color: context.k.bg,
               child: Padding(padding: const EdgeInsets.all(16), child: Failure(failure)),
             ),
           Expanded(
@@ -71,9 +71,9 @@ class _WelcomePageState extends State<WelcomePage> {
         ],
       );
     }
-    final dark = Theme.of(context).brightness == Brightness.dark;
     final busy = _progress != null;
-    return Scaffold(
+    return KScaffold(
+      background: context.k.bg,
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(32),
         child: Center(
@@ -81,42 +81,37 @@ class _WelcomePageState extends State<WelcomePage> {
             constraints: const BoxConstraints(maxWidth: 560),
             child: FormColumn(
               children: [
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: SvgPicture.asset(
-                    dark ? 'assets/brand/spezado-lockup-on-dark.svg' : 'assets/brand/spezado-lockup-on-light.svg',
-                    height: 56,
-                    semanticsLabel: 'spezado',
-                  ),
-                ),
+                Align(alignment: Alignment.centerLeft, child: const KBrandMark(size: 56)),
                 const SizedBox(height: 8),
-                Text(t.welcomeTitle, style: Theme.of(context).textTheme.headlineMedium),
+                Text(t.welcomeTitle, style: titleStyle(context)),
                 Muted(t.welcomeText),
                 Panel(
                   child: FormColumn(
                     children: [
-                      Text(t.installTitle, style: Theme.of(context).textTheme.titleLarge),
+                      Text(t.installTitle, style: headingStyle(context)),
                       Muted(
                         Installer.hasTray
                             ? t.installText(state.installer.version)
                             : t.installTextNoTray(state.installer.version),
                       ),
-                      CheckboxListTile(
-                        contentPadding: EdgeInsets.zero,
-                        controlAffinity: ListTileControlAffinity.leading,
-                        value: _atLogin,
+                      KToggleRow(
+                        checkbox: true,
                         title: Text(t.startAtLogin),
-                        onChanged: busy ? null : (value) => setState(() => _atLogin = value ?? true),
+                        value: _atLogin,
+                        onChanged: busy ? null : (value) => setState(() => _atLogin = value),
                       ),
-                      if (busy) LinearProgressIndicator(value: _progress! > 0 && _progress! < 1 ? _progress : null),
+                      if (busy) KProgressBar(value: _progress! > 0 && _progress! < 1 ? _progress : null),
                       if (_failure case final failure?) Failure(failure),
-                      ButtonRow([FilledButton(onPressed: busy ? null : _install, child: Text(t.installAndStart))]),
+                      ButtonRow([
+                        KButton(label: t.installAndStart, onPressed: busy ? null : _install, tone: KTone.primary),
+                      ]),
                     ],
                   ),
                 ),
-                TextButton(
+                KButton(
+                  label: t.connectInstead,
                   onPressed: busy ? null : () => setState(() => _connect = true),
-                  child: Text(t.connectInstead),
+                  tone: KTone.quiet,
                 ),
               ],
             ),

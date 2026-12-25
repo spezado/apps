@@ -2,8 +2,7 @@
 // What every page uses: reading from the API again when the books change, a frame, panels, amounts, dates, and
 // telling people what happened.
 
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:kernoid_ui/ui.dart';
 
 import '../api/api.g.dart';
 import '../api/transport.dart';
@@ -11,6 +10,8 @@ import '../app/format.dart';
 import '../app/state.dart';
 import '../app/theme.dart';
 import '../l10n/app_localizations.dart';
+
+export '../app/theme.dart' show headingStyle, titleStyle;
 
 extension Texts on BuildContext {
   AppLocalizations get t => AppLocalizations.of(this)!;
@@ -82,10 +83,7 @@ class _LoadedState<T> extends State<Loaded<T>> {
   Widget build(BuildContext context) {
     if (_failure case final failure?) return Failure(failure);
     if (!_has) {
-      return const Padding(
-        padding: EdgeInsets.all(24),
-        child: Center(child: CircularProgressIndicator()),
-      );
+      return const Padding(padding: EdgeInsets.all(24), child: KLoading());
     }
     return widget.builder(context, _value as T);
   }
@@ -115,7 +113,7 @@ class PageFrame extends StatelessWidget {
                 runSpacing: 8,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  Text(title, style: Theme.of(context).textTheme.headlineMedium),
+                  Text(title, style: titleStyle(context)),
                   ...actions,
                 ],
               ),
@@ -138,7 +136,7 @@ class Heading extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(top: 24, bottom: 12),
-    child: Text(text, style: Theme.of(context).textTheme.titleLarge),
+    child: Text(text, style: headingStyle(context)),
   );
 }
 
@@ -149,8 +147,19 @@ class Panel extends StatelessWidget {
   final EdgeInsets padding;
 
   @override
-  Widget build(BuildContext context) => Card(
-    child: Padding(padding: padding, child: child),
+  Widget build(BuildContext context) => KCard(padding: padding, child: child);
+}
+
+/// A card of rows, which reach its edges.
+class ListCard extends StatelessWidget {
+  const ListCard({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => KCard(
+    padding: EdgeInsets.zero,
+    child: ClipRRect(borderRadius: BorderRadius.circular(KSize.radius - 1), child: child),
   );
 }
 
@@ -160,7 +169,7 @@ class Muted extends StatelessWidget {
   final String text;
 
   @override
-  Widget build(BuildContext context) => Text(text, style: TextStyle(color: Brand.of(context).muted));
+  Widget build(BuildContext context) => Text(text, style: TextStyle(color: context.k.muted));
 }
 
 class Failure extends StatelessWidget {
@@ -171,7 +180,7 @@ class Failure extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 8),
-    child: Text(text, style: TextStyle(color: Brand.of(context).error)),
+    child: Text(text, style: TextStyle(color: context.k.error)),
   );
 }
 
@@ -198,15 +207,8 @@ class Mono extends StatelessWidget {
   final bool muted;
 
   @override
-  Widget build(BuildContext context) => Text(
-    text,
-    style: TextStyle(
-      fontFamily: 'Menlo',
-      fontFamilyFallback: const ['Consolas', 'monospace'],
-      fontSize: 13,
-      color: muted ? Brand.of(context).muted : null,
-    ),
-  );
+  Widget build(BuildContext context) =>
+      Text(text, style: KText.mono(context.k).copyWith(color: muted ? context.k.muted : context.k.text));
 }
 
 /// The lines of a booking: account, name, amount, tax code.
@@ -240,21 +242,19 @@ class Postings extends StatelessWidget {
 
 /// Runs something that writes to spezado and tells what happened; returns whether it worked.
 Future<bool> act(BuildContext context, Future<void> Function() action, {String? done}) async {
-  final messenger = ScaffoldMessenger.of(context);
-  final brand = Brand.of(context);
+  final messenger = KToast.of(context);
   try {
     await action();
-    if (done != null) messenger.showSnackBar(SnackBar(content: Text(done)));
+    if (done != null) messenger.show(done);
     return true;
   } on ApiException catch (error) {
-    messenger.showSnackBar(SnackBar(content: Text(error.message), backgroundColor: brand.error));
+    messenger.show(error.message, duration: const Duration(seconds: 8));
     return false;
   }
 }
 
 /// Tells something that is wrong before anything is sent.
-void complain(BuildContext context, String text) =>
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text), backgroundColor: Brand.of(context).error));
+void complain(BuildContext context, String text) => KToast.show(context, text);
 
 /// A day, typed or picked; its value as the API writes it.
 class DateField extends StatefulWidget {
@@ -286,23 +286,21 @@ class _DateFieldState extends State<DateField> {
 
   Future<void> _pick() async {
     final initial = DateTime.tryParse(_controller.text) ?? DateTime.now();
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: initial,
-      firstDate: DateTime(2000),
-      lastDate: DateTime(2099, 12, 31),
+    final picked = await showKDatePicker(
+      context,
+      initial: initial,
+      first: DateTime(2000),
+      last: DateTime(2099, 12, 31),
     );
     if (picked != null) widget.onChanged(isoDate(picked));
   }
 
   @override
-  Widget build(BuildContext context) => TextFormField(
+  Widget build(BuildContext context) => KTextFormField(
     controller: _controller,
-    decoration: InputDecoration(
-      labelText: widget.label,
-      hintText: 'YYYY-MM-DD',
-      suffixIcon: IconButton(icon: const Icon(Icons.calendar_today_outlined, size: 18), onPressed: _pick),
-    ),
+    label: widget.label,
+    hint: 'YYYY-MM-DD',
+    suffix: KIconButton(icon: KIcons.calendar, tooltip: context.t.chooseDay, onPressed: _pick, size: 28),
     inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[\d-]'))],
     onChanged: widget.onChanged,
     validator: (value) {
@@ -330,9 +328,9 @@ class Input extends StatelessWidget {
   final String? Function(String value)? validator;
 
   @override
-  Widget build(BuildContext context) => TextFormField(
+  Widget build(BuildContext context) => KTextFormField(
     controller: controller,
-    decoration: InputDecoration(labelText: label),
+    label: label,
     keyboardType: number ? const TextInputType.numberWithOptions(decimal: true, signed: true) : null,
     validator: (value) {
       if ((value ?? '').trim().isEmpty) return required ? context.t.required : null;
@@ -351,21 +349,11 @@ class Choice<T> extends StatelessWidget {
   final ValueChanged<T> onChanged;
 
   @override
-  Widget build(BuildContext context) => DropdownButtonFormField<T>(
-    initialValue: options.containsKey(value) ? value : null,
-    key: ValueKey(value),
-    isExpanded: true,
-    decoration: InputDecoration(labelText: label),
-    items: [
-      for (final MapEntry(:key, :value) in options.entries)
-        DropdownMenuItem(
-          value: key,
-          child: Text(value, overflow: TextOverflow.ellipsis),
-        ),
-    ],
-    onChanged: (chosen) {
-      if (chosen is T) onChanged(chosen);
-    },
+  Widget build(BuildContext context) => KSelect<T>(
+    label: label,
+    value: value,
+    options: [for (final MapEntry(:key, :value) in options.entries) (key, value)],
+    onChanged: onChanged,
   );
 }
 

@@ -143,7 +143,7 @@
   "phone": "Phone",
   "pieces": "Pieces",
   "postcode": "Postcode",
-  "preview": "Preview: spezado 0.1 is for trying out. Keep your books elsewhere as well; the German mappings are drafts until tax advisers have reviewed them.",
+  "preview": "Preview: spezado is for trying out. Keep your books elsewhere as well; the German mappings are drafts until tax advisers have reviewed them.",
   "previousYear": "Previous year",
   "price": "Net price",
   "purchase": "Purchase",
@@ -253,5 +253,7 @@
         "type": "String"
       }
     }
-  }
+  },
+  "chooseDay": "Choose a day",
+  "pages": "Pages"
 }

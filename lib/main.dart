@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // spezado – the desktop and mobile apps: clients of spezado's open API.
 
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 import 'app/app.dart';
 import 'app/state.dart';

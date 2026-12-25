@@ -12,10 +12,10 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
-import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:kernoid_ui/ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:spezado/app/app.dart';
 import 'package:spezado/app/state.dart';
@@ -63,13 +63,13 @@ void main() {
     await picture(tester, '01-welcome');
     await tester.tap(find.text('Start spezado when I log in'));
     await settle(tester);
-    await tester.tap(find.widgetWithText(FilledButton, 'Install and start'));
+    await tester.tap(find.widgetWithText(KButton, 'Install and start'));
     await until(tester, find.text('Set up the books'));
     expect(await Installer.answers(state.installer.address), isTrue);
     expect(await tester.runAsync(Secrets().token), isNotNull);
 
-    await tester.enterText(find.widgetWithText(TextFormField, 'Name'), 'Erika Mustermann');
-    await tester.tap(find.widgetWithText(FilledButton, 'Set up'));
+    await tester.enterText(find.widgetWithText(KTextFormField, 'Name'), 'Erika Mustermann');
+    await tester.tap(find.widgetWithText(KButton, 'Set up'));
     await until(tester, find.text('Next advance VAT return'));
     await picture(tester, '02-overview');
     // ignore: avoid_print

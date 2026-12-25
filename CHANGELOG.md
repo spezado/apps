@@ -1,5 +1,13 @@
 # Changelog
 
+## [Unreleased]
+
+- **On kernoid's design system:** every page uses `kernoid_ui` (MIT) in spezado's brand – no Material, no Cupertino. Its
+  shell is left out on purpose: it needs kernoid's native library and account, and the apps speak only spezado's API.
+- Narrow windows show the pages in a menu at the top.
+- The address of a spezado on this device is filled in when pairing.
+- Built with Flutter 3.50.
+
 ## [0.2.0] – 2026-10-29
 
 - **spezado installs itself:** on the first start, the desktop app downloads spezado from its release, checks it

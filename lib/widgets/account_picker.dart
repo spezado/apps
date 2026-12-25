@@ -2,7 +2,7 @@
 // Choosing an account by its number or a part of its name. Numbers match from the start; for names, those that start
 // with what was typed come first, then accounts of income and expense, which are what one books on.
 
-import 'package:flutter/material.dart';
+import 'package:kernoid_ui/ui.dart';
 
 import '../api/api.g.dart';
 import 'common.dart';
@@ -57,7 +57,7 @@ class AccountPicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Autocomplete<AccountView>(
+    return RawAutocomplete<AccountView>(
       initialValue: TextEditingValue(text: value),
       optionsBuilder: (typed) => chosen != null && typed.text == value ? const [] : matchAccounts(accounts, typed.text),
       displayStringForOption: (account) => account.number ?? account.id,
@@ -66,20 +66,25 @@ class AccountPicker extends StatelessWidget {
         onChosen?.call(account);
       },
       fieldViewBuilder: (context, controller, focus, submit) {
-        return TextFormField(
+        return KTextFormField(
           controller: controller,
+          label: label,
+          hint: context.t.searchAccount,
+          helper: chosen?.name,
           focusNode: focus,
-          decoration: InputDecoration(labelText: label, hintText: context.t.searchAccount, helperText: chosen?.name),
           onChanged: onChanged,
-          onFieldSubmitted: (_) => submit(),
           validator: (_) => chosen == null ? context.t.chooseAccount : null,
+          onSubmitted: (_) => submit(),
         );
       },
       optionsViewBuilder: (context, select, options) => Align(
         alignment: Alignment.topLeft,
-        child: Material(
-          elevation: 6,
-          borderRadius: BorderRadius.circular(6),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: context.k.raised,
+            border: Border.all(color: context.k.lineStrong),
+            borderRadius: BorderRadius.circular(KSize.radiusSmall),
+          ),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 440, maxHeight: 320),
             child: ListView(
@@ -90,10 +95,9 @@ class AccountPicker extends StatelessWidget {
                   Builder(
                     builder: (context) {
                       final active = AutocompleteHighlightedOption.of(context) == options.toList().indexOf(account);
-                      return ListTile(
+                      return KListRow(
                         dense: true,
                         selected: active,
-                        selectedTileColor: Theme.of(context).colorScheme.primary.withValues(alpha: 0.12),
                         leading: SizedBox(width: 56, child: Mono(account.number ?? '')),
                         title: Text(account.name),
                         onTap: () => select(account),

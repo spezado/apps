@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Booking: a gross amount on an account, split by its tax code against bank or cash – or lines that balance.
 
-import 'package:flutter/material.dart';
+import 'package:kernoid_ui/ui.dart';
 
 import '../api/api.g.dart';
 import '../app/format.dart';
@@ -136,13 +136,10 @@ class _BookPageState extends State<BookPage> {
       children: [
         Align(
           alignment: Alignment.centerLeft,
-          child: SegmentedButton<bool>(
-            segments: [
-              ButtonSegment(value: false, label: Text(t.simple)),
-              ButtonSegment(value: true, label: Text(t.lines)),
-            ],
-            selected: {_lines},
-            onSelectionChanged: (chosen) => setState(() => _lines = chosen.single),
+          child: KSegmented<bool>(
+            options: [(false, t.simple), (true, t.lines)],
+            value: _lines,
+            onChanged: (chosen) => setState(() => _lines = chosen),
           ),
         ),
         const SizedBox(height: 16),
@@ -205,20 +202,19 @@ class _BookPageState extends State<BookPage> {
                           if (_rows.length > 2)
                             Align(
                               alignment: Alignment.centerLeft,
-                              child: TextButton(
+                              child: KButton(
+                                label: t.remove,
                                 onPressed: () => setState(() => _rows.remove(row)),
-                                child: Text(t.remove),
+                                tone: KTone.quiet,
                               ),
                             ),
                         ],
                       ),
                     ),
-                  ButtonRow([
-                    OutlinedButton(onPressed: () => setState(() => _rows.add(_Row())), child: Text(t.addLine)),
-                  ]),
+                  ButtonRow([KButton(label: t.addLine, onPressed: () => setState(() => _rows.add(_Row())))]),
                   Muted(t.linesHint),
                 ],
-                ButtonRow([FilledButton(onPressed: _submit, child: Text(t.save))]),
+                ButtonRow([KButton(label: t.save, onPressed: _submit, tone: KTone.primary)]),
               ],
             ),
           ),

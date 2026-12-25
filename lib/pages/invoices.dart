@@ -2,7 +2,7 @@
 // Invoices: the seller's details, the customers, and a new invoice written as XRechnung or ZUGFeRD – recorded as a
 // document, booked when paid on a cash basis, when issued with double entry.
 
-import 'package:flutter/material.dart';
+import 'package:kernoid_ui/ui.dart';
 
 import '../api/api.g.dart';
 import '../app/format.dart';
@@ -118,7 +118,7 @@ class _InvoicesPageState extends State<InvoicesPage> {
                   spacing: 12,
                   children: [
                     Muted('${t.seller}: ${profile.name}, ${profile.city}'),
-                    OutlinedButton(onPressed: () => _editProfile(profile), child: Text(t.change)),
+                    KButton(label: t.change, onPressed: () => _editProfile(profile)),
                   ],
                 ),
                 const SizedBox(height: 16),
@@ -158,9 +158,9 @@ class _InvoicesPageState extends State<InvoicesPage> {
                         '${t.invoiceWritten}: ${issued.number} · '
                         '${amount(issued.due.value, AppScope.of(context).lang)} ${issued.due.currency}',
                       ),
-                      OutlinedButton.icon(
-                        icon: const Icon(Icons.download_outlined, size: 18),
-                        label: Text(issued.name),
+                      KButton(
+                        label: issued.name,
+                        icon: KIcons.download,
                         onPressed: () {
                           final state = AppScope.read(context);
                           saveFile(
@@ -220,7 +220,7 @@ class _ProfileForm extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(t.seller, style: Theme.of(context).textTheme.titleLarge),
+            Text(t.seller, style: headingStyle(context)),
             const SizedBox(height: 4),
             Muted(t.sellerHint),
             const SizedBox(height: 16),
@@ -247,8 +247,8 @@ class _ProfileForm extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             ButtonRow([
-              if (canCancel) OutlinedButton(onPressed: onDone, child: Text(t.cancel)),
-              FilledButton(onPressed: () => _save(context), child: Text(t.keep)),
+              if (canCancel) KButton(label: t.cancel, onPressed: onDone),
+              KButton(label: t.keep, onPressed: () => _save(context), tone: KTone.primary),
             ]),
           ],
         ),
@@ -295,7 +295,7 @@ class _CustomerForm extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(t.newCustomer, style: Theme.of(context).textTheme.titleLarge),
+            Text(t.newCustomer, style: headingStyle(context)),
             const SizedBox(height: 16),
             Fields(
               children: [
@@ -311,8 +311,8 @@ class _CustomerForm extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             ButtonRow([
-              OutlinedButton(onPressed: () => onDone(null), child: Text(t.cancel)),
-              FilledButton(onPressed: () => _save(context), child: Text(t.keep)),
+              KButton(label: t.cancel, onPressed: () => onDone(null)),
+              KButton(label: t.keep, onPressed: () => _save(context), tone: KTone.primary),
             ]),
           ],
         ),
@@ -414,8 +414,7 @@ class _InvoiceFormState extends State<_InvoiceForm> {
             Loaded<NextNumber>(
               reload: [_date.length >= 4 ? _date.substring(0, 4) : ''],
               load: (api, books, state) => api.nextNumber(books: books, year: int.tryParse(_date.split('-').first)),
-              builder: (context, next) =>
-                  Text('${t.newInvoice} ${next.number}', style: Theme.of(context).textTheme.titleLarge),
+              builder: (context, next) => Text('${t.newInvoice} ${next.number}', style: headingStyle(context)),
             ),
             const SizedBox(height: 16),
             Fields(
@@ -428,7 +427,7 @@ class _InvoiceFormState extends State<_InvoiceForm> {
                 ),
                 Align(
                   alignment: Alignment.centerLeft,
-                  child: OutlinedButton(onPressed: widget.onNewCustomer, child: Text('+ ${t.newCustomer}')),
+                  child: KButton(label: '+ ${t.newCustomer}', onPressed: widget.onNewCustomer),
                 ),
                 DateField(label: t.date, value: _date, onChanged: (value) => setState(() => _date = value)),
                 DateField(
@@ -466,9 +465,10 @@ class _InvoiceFormState extends State<_InvoiceForm> {
                       if (_lines.length > 1)
                         Align(
                           alignment: Alignment.centerLeft,
-                          child: TextButton(
+                          child: KButton(
+                            label: t.remove,
                             onPressed: () => setState(() => _lines.removeAt(i).dispose()),
-                            child: Text(t.remove),
+                            tone: KTone.quiet,
                           ),
                         ),
                     ],
@@ -479,17 +479,12 @@ class _InvoiceFormState extends State<_InvoiceForm> {
             FormColumn(
               children: [
                 if (_lines.any((line) => line.tax == 'de-out-exempt'))
-                  TextFormField(
+                  KTextFormField(
                     controller: _exemption,
-                    decoration: InputDecoration(
-                      labelText: t.exemptionReason,
-                      hintText: 'Steuerfrei nach § 4 Nr. … UStG',
-                    ),
+                    label: t.exemptionReason,
+                    hint: 'Steuerfrei nach § 4 Nr. … UStG',
                   ),
-                TextField(
-                  controller: _note,
-                  decoration: InputDecoration(labelText: t.note),
-                ),
+                KTextField(controller: _note, label: t.note),
                 Choice(
                   label: t.invoiceFile,
                   value: _format,
@@ -497,8 +492,8 @@ class _InvoiceFormState extends State<_InvoiceForm> {
                   onChanged: (value) => setState(() => _format = value),
                 ),
                 ButtonRow([
-                  OutlinedButton(onPressed: () => setState(() => _lines.add(_Line())), child: Text(t.addLine)),
-                  FilledButton(onPressed: _issue, child: Text(t.writeInvoice)),
+                  KButton(label: t.addLine, onPressed: () => setState(() => _lines.add(_Line()))),
+                  KButton(label: t.writeInvoice, onPressed: _issue, tone: KTone.primary),
                 ]),
               ],
             ),

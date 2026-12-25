@@ -2,7 +2,7 @@
 // The books at a glance: bank and cash today, income, expenses and result of the year, the next advance VAT return,
 // what moves the deadlines, and what waits.
 
-import 'package:flutter/material.dart';
+import 'package:kernoid_ui/ui.dart';
 
 import '../api/api.g.dart';
 import '../app/format.dart';
@@ -23,7 +23,7 @@ class OverviewPage extends StatelessWidget {
         Container(
           padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
           decoration: BoxDecoration(
-            border: Border(left: BorderSide(color: Brand.of(context).accent, width: 3)),
+            border: Border(left: BorderSide(color: context.k.accent, width: 3)),
           ),
           child: Muted(t.preview),
         ),
@@ -70,18 +70,11 @@ class OverviewPage extends StatelessWidget {
                   spacing: 8,
                   runSpacing: 8,
                   children: [
-                    ActionChip(
-                      label: Text('${t.openEntries}: ${overview.openEntries}'),
-                      onPressed: () => state.go(Screen.bank),
-                    ),
-                    ActionChip(
-                      label: Text('${t.issues}: ${overview.issues}'),
-                      onPressed: () => state.go(Screen.review),
-                    ),
-                    ActionChip(
-                      label: Text(
-                        '${t.closedUntil}: ${overview.closedUntil == null ? t.nothingClosed : date(overview.closedUntil!, state.lang)}',
-                      ),
+                    KButton(label: '${t.openEntries}: ${overview.openEntries}', onPressed: () => state.go(Screen.bank)),
+                    KButton(label: '${t.issues}: ${overview.issues}', onPressed: () => state.go(Screen.review)),
+                    KButton(
+                      label:
+                          '${t.closedUntil}: ${overview.closedUntil == null ? t.nothingClosed : date(overview.closedUntil!, state.lang)}',
                       onPressed: () => state.go(Screen.closing),
                     ),
                   ],
@@ -156,12 +149,12 @@ class _DeadlineFactsState extends State<DeadlineFacts> {
                   '${t.region}: ${regionName(current.region)} · ${t.vatExtended}: ${current.vatExtended == true ? t.yes : t.no}',
                 ),
                 if (form == null)
-                  OutlinedButton(
+                  KButton(
+                    label: t.change,
                     onPressed: () => setState(
                       () =>
                           _form = (from: today(), region: current.region ?? '', extended: current.vatExtended ?? false),
                     ),
-                    child: Text(t.change),
                   ),
               ],
             ),
@@ -185,18 +178,16 @@ class _DeadlineFactsState extends State<DeadlineFacts> {
                           onChanged: (value) =>
                               setState(() => _form = (from: _form!.from, region: value, extended: _form!.extended)),
                         ),
-                        CheckboxListTile(
-                          contentPadding: EdgeInsets.zero,
-                          controlAffinity: ListTileControlAffinity.leading,
-                          value: form.extended,
+                        KToggleRow(
+                          checkbox: true,
                           title: Text(t.vatExtended),
-                          onChanged: (value) => setState(
-                            () => _form = (from: _form!.from, region: _form!.region, extended: value ?? false),
-                          ),
+                          value: form.extended,
+                          onChanged: (value) =>
+                              setState(() => _form = (from: _form!.from, region: _form!.region, extended: value)),
                         ),
                         ButtonRow([
-                          OutlinedButton(onPressed: () => setState(() => _form = null), child: Text(t.cancel)),
-                          FilledButton(onPressed: _apply, child: Text(t.apply)),
+                          KButton(label: t.cancel, onPressed: () => setState(() => _form = null)),
+                          KButton(label: t.apply, onPressed: _apply, tone: KTone.primary),
                         ]),
                       ],
                     ),

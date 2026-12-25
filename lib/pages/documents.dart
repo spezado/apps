@@ -2,12 +2,11 @@
 // Documents: a file read in – an e-invoice with its booking proposal, anything else filed to book by hand – and the
 // documents recorded, each with its original.
 
-import 'package:flutter/material.dart';
+import 'package:kernoid_ui/ui.dart';
 
 import '../api/api.g.dart';
 import '../app/format.dart';
 import '../app/state.dart';
-import '../app/theme.dart';
 import '../widgets/common.dart';
 import '../widgets/files.dart';
 
@@ -96,13 +95,7 @@ class _DocumentsPageState extends State<DocumentsPage> {
                   ),
                 ],
               ),
-              ButtonRow([
-                FilledButton.icon(
-                  onPressed: _choose,
-                  icon: const Icon(Icons.upload_file, size: 18),
-                  label: Text(t.readDocument),
-                ),
-              ]),
+              ButtonRow([KButton(label: t.readDocument, icon: KIcons.upload, onPressed: _choose, tone: KTone.primary)]),
             ],
           ),
         ),
@@ -111,27 +104,21 @@ class _DocumentsPageState extends State<DocumentsPage> {
           Panel(
             child: FormColumn(
               children: [
-                Text(
-                  read.document.number ?? read.document.name ?? read.document.id,
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
+                Text(read.document.number ?? read.document.name ?? read.document.id, style: headingStyle(context)),
                 if (read.notAnInvoice case final why?) Failure('${t.notAnInvoice}: $why'),
                 if (read.proposal case final proposal?) ...[
                   DateField(label: t.date, value: _date, onChanged: (value) => _date = value),
-                  TextField(
-                    controller: _text,
-                    decoration: InputDecoration(labelText: t.text),
-                  ),
+                  KTextField(controller: _text, label: t.text),
                   Postings(proposal.postings),
                   ButtonRow([
-                    FilledButton(onPressed: () => _record(true), child: Text(t.fileAndBook)),
-                    OutlinedButton(onPressed: () => _record(false), child: Text(t.fileOnly)),
+                    KButton(label: t.fileAndBook, onPressed: () => _record(true), tone: KTone.primary),
+                    KButton(label: t.fileOnly, onPressed: () => _record(false)),
                   ]),
                 ] else ...[
                   Muted(t.noProposal),
                   ButtonRow([
-                    FilledButton(onPressed: () => _record(false), child: Text(t.fileOnly)),
-                    OutlinedButton(onPressed: () => state.go(Screen.book), child: Text(t.book)),
+                    KButton(label: t.fileOnly, onPressed: () => _record(false), tone: KTone.primary),
+                    KButton(label: t.book, onPressed: () => state.go(Screen.book)),
                   ]),
                 ],
               ],
@@ -143,24 +130,24 @@ class _DocumentsPageState extends State<DocumentsPage> {
           load: (api, books, state) => api.documents(books: books),
           builder: (context, documents) => documents.isEmpty
               ? Muted(t.noDocuments)
-              : Card(
+              : ListCard(
                   child: Column(
                     children: [
                       for (final document in documents)
-                        ListTile(
+                        KListRow(
                           leading: SizedBox(width: 92, child: Text(date(document.date, state.lang))),
                           title: Text(document.number ?? document.name ?? document.id),
                           subtitle: Text(
                             '${document.format ?? document.mediaType}${document.booked ? '' : ' · ${t.notBooked}'}',
-                            style: TextStyle(color: Brand.of(context).muted),
+                            style: TextStyle(color: context.k.muted),
                           ),
                           trailing: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               if (document.due case final due?) Money(due.value),
-                              IconButton(
+                              KIconButton(
+                                icon: KIcons.download,
                                 tooltip: t.original,
-                                icon: const Icon(Icons.download_outlined),
                                 onPressed: () => saveFile(
                                   context,
                                   document.name ?? document.id,
