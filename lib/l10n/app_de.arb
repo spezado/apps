@@ -119,7 +119,7 @@
   "phone": "Telefon",
   "pieces": "Stück",
   "postcode": "PLZ",
-  "preview": "Vorschau: spezado 0.1 ist zum Ausprobieren. Führe deine Bücher auch anderswo; die deutschen Zuordnungen sind Entwürfe, bis Steuerberater sie geprüft haben.",
+  "preview": "Vorschau: spezado ist zum Ausprobieren. Führe deine Bücher auch anderswo; die deutschen Zuordnungen sind Entwürfe, bis Steuerberater sie geprüft haben.",
   "previousYear": "Voriges Jahr",
   "price": "Nettopreis",
   "purchase": "Eingangsrechnung",
@@ -194,5 +194,7 @@
   "installAndStart": "Installieren und starten",
   "connectInstead": "spezado läuft schon – damit verbinden",
   "alreadyRunning": "spezado läuft schon auf diesem Gerät: gib den Code ein, den es zeigt.",
-  "installFailed": "spezado ließ sich nicht installieren: {reason}"
+  "installFailed": "spezado ließ sich nicht installieren: {reason}",
+  "chooseDay": "Tag wählen",
+  "pages": "Seiten"
 }

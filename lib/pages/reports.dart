@@ -5,12 +5,11 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:flutter/material.dart';
+import 'package:kernoid_ui/ui.dart';
 
 import '../api/api.g.dart';
 import '../app/format.dart';
 import '../app/state.dart';
-import '../app/theme.dart';
 import '../widgets/common.dart';
 import '../widgets/files.dart';
 
@@ -37,8 +36,8 @@ class _ReportsPageState extends State<ReportsPage> {
         builder: (context, figures) => PageFrame(
           title: figures.name,
           actions: [
-            OutlinedButton(onPressed: () => setState(() => _open = null), child: Text(t.back)),
-            OutlinedButton(onPressed: () => _csv(figures, open), child: Text(t.csv)),
+            KButton(label: t.back, onPressed: () => setState(() => _open = null)),
+            KButton(label: t.csv, onPressed: () => _csv(figures, open)),
           ],
           children: [
             Text('${date(open.from, state.lang)} – ${date(open.to, state.lang)}'),
@@ -46,21 +45,21 @@ class _ReportsPageState extends State<ReportsPage> {
             Text.rich(
               TextSpan(
                 text: t.draft,
-                style: TextStyle(color: Brand.of(context).error),
+                style: TextStyle(color: context.k.error),
                 children: [
                   TextSpan(
                     text: ' · ${figures.law}',
-                    style: TextStyle(color: Brand.of(context).muted),
+                    style: TextStyle(color: context.k.muted),
                   ),
                 ],
               ),
             ),
             const SizedBox(height: 16),
-            Card(
+            ListCard(
               child: Column(
                 children: [
                   for (final field in figures.fields)
-                    ListTile(
+                    KListRow(
                       dense: true,
                       leading: SizedBox(width: 120, child: Mono(field.field)),
                       title: Text(field.name ?? ''),
@@ -80,17 +79,17 @@ class _ReportsPageState extends State<ReportsPage> {
           load: (api, books, state) => api.reports(books: books, year: state.year, lang: state.lang),
           builder: (context, reports) => reports.isEmpty
               ? Muted(t.noReports)
-              : Card(
+              : ListCard(
                   child: Column(
                     children: [
                       for (final item in reports)
-                        ListTile(
+                        KListRow(
                           title: Text(item.name),
                           subtitle: Text(
                             '${date(item.from, state.lang)} – ${date(item.to, state.lang)}'
                             '${item.due == null ? '' : ' · ${t.due} ${date(item.due!, state.lang)}'}',
                           ),
-                          trailing: const Icon(Icons.chevron_right),
+                          trailing: const Icon(KIcons.chevronRight),
                           onTap: () => setState(() => _open = item),
                         ),
                     ],

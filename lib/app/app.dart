@@ -2,9 +2,9 @@
 // The frame: pairing first, then setting up books, then the pages with their navigation – read again whenever the
 // books change.
 
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWidgetsLocalizations;
+import 'package:kernoid_l10n/l10n/app_localizations.dart' as kit;
+import 'package:kernoid_ui/ui.dart';
 
 import '../l10n/app_localizations.dart';
 import '../pages/accounts.dart';
@@ -34,19 +34,16 @@ class SpezadoApp extends StatelessWidget {
       state: state,
       child: ListenableBuilder(
         listenable: state,
-        builder: (context, _) => MaterialApp(
-          title: 'spezado',
-          debugShowCheckedModeBanner: false,
-          theme: theme(Brightness.light),
-          darkTheme: theme(Brightness.dark),
-          themeMode: state.theme,
-          locale: Locale(state.lang),
-          supportedLocales: AppLocalizations.supportedLocales,
+        builder: (context, _) => KApp(
+          onGenerateTitle: (_) => 'spezado',
+          mode: state.theme,
+          brand: spezadoBrand,
+          // The language chosen in the app, not the system's: the only one offered.
+          supportedLocales: [Locale(state.lang)],
           localizationsDelegates: const [
             AppLocalizations.delegate,
-            GlobalMaterialLocalizations.delegate,
+            kit.AppLocalizations.delegate,
             GlobalWidgetsLocalizations.delegate,
-            GlobalCupertinoLocalizations.delegate,
           ],
           home: const _Home(),
         ),
@@ -63,18 +60,19 @@ class _Home extends StatelessWidget {
     final state = AppScope.of(context);
     if (!state.paired) return const WelcomePage();
     if (state.allBooks == null) {
-      return Scaffold(
+      return KScaffold(
+        background: context.k.bg,
         body: Center(
           child: state.failure == null
-              ? const CircularProgressIndicator()
+              ? const KLoading()
               : Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Failure(context.t.offline(state.address.toString())),
                     const SizedBox(height: 12),
                     ButtonRow([
-                      FilledButton(onPressed: state.loadBooks, child: Text(context.t.tryAgain)),
-                      OutlinedButton(onPressed: state.unpair, child: Text(context.t.pairAgain)),
+                      KButton(label: context.t.tryAgain, onPressed: state.loadBooks, tone: KTone.primary),
+                      KButton(label: context.t.pairAgain, onPressed: state.unpair),
                     ]),
                   ],
                 ),
@@ -88,15 +86,15 @@ class _Home extends StatelessWidget {
 
 /// The pages in the navigation, with their icons; booking is the button above them.
 const _pages = [
-  (Screen.overview, Icons.dashboard_outlined),
-  (Screen.journal, Icons.list_alt_outlined),
-  (Screen.bank, Icons.account_balance_outlined),
-  (Screen.documents, Icons.receipt_long_outlined),
-  (Screen.invoices, Icons.request_quote_outlined),
-  (Screen.accounts, Icons.account_tree_outlined),
-  (Screen.reports, Icons.summarize_outlined),
-  (Screen.review, Icons.fact_check_outlined),
-  (Screen.closing, Icons.lock_clock_outlined),
+  (Screen.overview, KIcons.alignLeft),
+  (Screen.journal, KIcons.notebook),
+  (Screen.bank, KIcons.inbox),
+  (Screen.documents, KIcons.fileText),
+  (Screen.invoices, KIcons.send),
+  (Screen.accounts, KIcons.folderTree),
+  (Screen.reports, KIcons.calendarCheck),
+  (Screen.review, KIcons.flag),
+  (Screen.closing, KIcons.lock),
 ];
 
 String pageName(BuildContext context, Screen page) {
@@ -119,9 +117,11 @@ class _Shell extends StatelessWidget {
   const _Shell();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      LayoutBuilder(builder: (context, room) => _frame(context, wide: room.maxWidth >= 900));
+
+  Widget _frame(BuildContext context, {required bool wide}) {
     final state = AppScope.of(context);
-    final wide = MediaQuery.sizeOf(context).width >= 900;
     final page = switch (state.page) {
       Screen.overview => const OverviewPage(),
       Screen.journal => const JournalPage(),
@@ -142,51 +142,49 @@ class _Shell extends StatelessWidget {
         ),
       ],
     );
+    final k = context.k;
     if (!wide) {
-      return Scaffold(
-        appBar: AppBar(title: Text(pageName(context, state.page)), actions: const [_Tools(compact: true)]),
-        drawer: Drawer(
-          child: SafeArea(child: _Navigation(onGone: () => Navigator.of(context).pop())),
+      return KScaffold(
+        background: k.bg,
+        topBar: KTopBar(
+          title: pageName(context, state.page),
+          leading: KMenuButton<Screen>(
+            tooltip: context.t.pages,
+            icon: KIcons.list,
+            items: () => [
+              for (final (page, icon) in _pages)
+                KMenuItem(value: page, label: pageName(context, page), icon: icon, checked: page == state.page),
+            ],
+            onSelected: state.go,
+          ),
+          actions: const [_Tools()],
         ),
-        floatingActionButton: state.page == Screen.book
+        floating: state.page == Screen.book
             ? null
-            : FloatingActionButton(
-                onPressed: () => state.go(Screen.book),
-                tooltip: context.t.book,
-                child: const Icon(Icons.add),
-              ),
+            : KFloatingButton(icon: KIcons.plus, tooltip: context.t.book, onPressed: () => state.go(Screen.book)),
         body: content,
       );
     }
-    return Scaffold(
+    return KScaffold(
+      background: k.bg,
       body: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SizedBox(
-            width: 232,
-            child: Material(color: Brand.of(context).surface, child: const _Navigation()),
-          ),
-          VerticalDivider(width: 1, color: Brand.of(context).line),
+          Container(width: KSize.sideWidth, color: k.panel, child: const _Navigation()),
+          const KDivider(vertical: true),
           Expanded(
             child: Column(
               children: [
-                Material(
-                  color: Brand.of(context).surface,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            state.current?.ownerName ?? '',
-                            style: TextStyle(fontFamily: serif, fontSize: 17, color: Brand.of(context).muted),
-                          ),
-                        ),
-                        const _Tools(),
-                      ],
+                KTopBar(
+                  titleWidget: Padding(
+                    padding: const EdgeInsets.only(left: 8),
+                    child: Text(
+                      state.current?.ownerName ?? '',
+                      style: TextStyle(fontFamily: serif, fontSize: 17, color: k.muted),
                     ),
                   ),
+                  actions: const [_Tools()],
                 ),
-                Divider(height: 1, color: Brand.of(context).line),
                 Expanded(child: content),
               ],
             ),
@@ -198,52 +196,34 @@ class _Shell extends StatelessWidget {
 }
 
 class _Navigation extends StatelessWidget {
-  const _Navigation({this.onGone});
-
-  final VoidCallback? onGone;
+  const _Navigation();
 
   @override
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    final brand = Brand.of(context);
-    void go(Screen page) {
-      state.go(page);
-      onGone?.call();
-    }
-
     return ListView(
       padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(8, 4, 8, 20),
-          child: Align(
-            alignment: Alignment.centerLeft,
-            child: SvgPicture.asset(
-              dark ? 'assets/brand/spezado-lockup-on-dark.svg' : 'assets/brand/spezado-lockup-on-light.svg',
-              height: 36,
-              semanticsLabel: 'spezado',
-            ),
-          ),
+        const Padding(
+          padding: EdgeInsets.fromLTRB(8, 4, 8, 20),
+          child: Align(alignment: Alignment.centerLeft, child: KBrandMark(size: 36)),
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
-          child: FilledButton.icon(
-            onPressed: () => go(Screen.book),
-            icon: const Icon(Icons.add, size: 18),
-            label: Text(context.t.book),
+          child: KButton(
+            label: context.t.book,
+            icon: KIcons.plus,
+            onPressed: () => state.go(Screen.book),
+            tone: KTone.primary,
+            expand: true,
           ),
         ),
         for (final (page, icon) in _pages)
-          ListTile(
-            dense: true,
+          KSideItem(
+            icon: icon,
+            label: pageName(context, page),
             selected: state.page == page,
-            selectedColor: brand.accent,
-            selectedTileColor: brand.accent.withValues(alpha: 0.12),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
-            leading: Icon(icon, size: 20),
-            title: Text(pageName(context, page), style: const TextStyle(fontSize: 15)),
-            onTap: () => go(page),
+            onTap: () => state.go(page),
           ),
       ],
     );
@@ -252,9 +232,7 @@ class _Navigation extends StatelessWidget {
 
 /// The year, the language and the appearance.
 class _Tools extends StatelessWidget {
-  const _Tools({this.compact = false});
-
-  final bool compact;
+  const _Tools();
 
   @override
   Widget build(BuildContext context) {
@@ -263,33 +241,26 @@ class _Tools extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        IconButton(
-          tooltip: t.previousYear,
-          icon: const Icon(Icons.chevron_left),
-          onPressed: () => state.setYear(state.year - 1),
-        ),
+        KIconButton(tooltip: t.previousYear, icon: KIcons.chevronLeft, onPressed: () => state.setYear(state.year - 1)),
         Text('${state.year}', style: const TextStyle(fontFeatures: [FontFeature.tabularFigures()], fontSize: 16)),
-        IconButton(
-          tooltip: t.nextYear,
-          icon: const Icon(Icons.chevron_right),
-          onPressed: () => state.setYear(state.year + 1),
-        ),
-        if (!compact) const SizedBox(width: 8),
-        PopupMenuButton<void>(
+        KIconButton(tooltip: t.nextYear, icon: KIcons.chevronRight, onPressed: () => state.setYear(state.year + 1)),
+        KMenuButton<VoidCallback>(
           tooltip: t.settings,
-          icon: const Icon(Icons.tune),
-          itemBuilder: (context) => [
-            PopupMenuItem(onTap: () => state.setLang(state.lang == 'de' ? 'en' : 'de'), child: Text(t.otherLanguage)),
-            const PopupMenuDivider(),
+          items: () => [
+            KMenuItem(
+              value: () => state.setLang(state.lang == 'de' ? 'en' : 'de'),
+              label: t.otherLanguage,
+              icon: KIcons.languages,
+            ),
             for (final (mode, name) in [
-              (ThemeMode.system, t.themeAuto),
-              (ThemeMode.light, t.themeLight),
-              (ThemeMode.dark, t.themeDark),
+              (KThemeMode.system, t.themeAuto),
+              (KThemeMode.light, t.themeLight),
+              (KThemeMode.dark, t.themeDark),
             ])
-              CheckedPopupMenuItem(checked: state.theme == mode, onTap: () => state.setTheme(mode), child: Text(name)),
-            const PopupMenuDivider(),
-            PopupMenuItem(onTap: state.unpair, child: Text(t.unpair)),
+              KMenuItem(value: () => state.setTheme(mode), label: name, checked: state.theme == mode),
+            KMenuItem(value: state.unpair, label: t.unpair, icon: KIcons.logOut),
           ],
+          onSelected: (action) => action(),
         ),
       ],
     );

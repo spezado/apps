@@ -377,7 +377,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get preview =>
-      'Vorschau: spezado 0.1 ist zum Ausprobieren. Führe deine Bücher auch anderswo; die deutschen Zuordnungen sind Entwürfe, bis Steuerberater sie geprüft haben.';
+      'Vorschau: spezado ist zum Ausprobieren. Führe deine Bücher auch anderswo; die deutschen Zuordnungen sind Entwürfe, bis Steuerberater sie geprüft haben.';
 
   @override
   String get previousYear => 'Voriges Jahr';
@@ -615,4 +615,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String installFailed(String reason) {
     return 'spezado ließ sich nicht installieren: $reason';
   }
+
+  @override
+  String get chooseDay => 'Tag wählen';
+
+  @override
+  String get pages => 'Seiten';
 }

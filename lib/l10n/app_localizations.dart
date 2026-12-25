@@ -809,7 +809,7 @@ abstract class AppLocalizations {
   /// No description provided for @preview.
   ///
   /// In en, this message translates to:
-  /// **'Preview: spezado 0.1 is for trying out. Keep your books elsewhere as well; the German mappings are drafts until tax advisers have reviewed them.'**
+  /// **'Preview: spezado is for trying out. Keep your books elsewhere as well; the German mappings are drafts until tax advisers have reviewed them.'**
   String get preview;
 
   /// No description provided for @previousYear.
@@ -1261,6 +1261,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'spezado could not be installed: {reason}'**
   String installFailed(String reason);
+
+  /// No description provided for @chooseDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a day'**
+  String get chooseDay;
+
+  /// No description provided for @pages.
+  ///
+  /// In en, this message translates to:
+  /// **'Pages'**
+  String get pages;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

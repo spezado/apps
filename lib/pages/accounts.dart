@@ -2,12 +2,11 @@
 // The accounts with a balance at the end of the year, the ledger of each – its bookings with a running balance –
 // and the opening balances.
 
-import 'package:flutter/material.dart';
+import 'package:kernoid_ui/ui.dart';
 
 import '../api/api.g.dart';
 import '../app/format.dart';
 import '../app/state.dart';
-import '../app/theme.dart';
 import '../widgets/account_picker.dart';
 import '../widgets/common.dart';
 
@@ -29,7 +28,7 @@ class _AccountsPageState extends State<AccountsPage> {
     if (account != null) {
       return PageFrame(
         title: '${t.ledger}: ${account.number ?? ''} ${account.name}',
-        actions: [OutlinedButton(onPressed: () => setState(() => _account = null), child: Text(t.back))],
+        actions: [KButton(label: t.back, onPressed: () => setState(() => _account = null))],
         children: [
           Loaded<List<JournalEntry>>(
             reload: [account.account],
@@ -46,11 +45,11 @@ class _AccountsPageState extends State<AccountsPage> {
           load: (api, books, state) => api.balances(books: books, year: state.year, lang: state.lang),
           builder: (context, balances) => balances.isEmpty
               ? Muted(t.noBalances)
-              : Card(
+              : ListCard(
                   child: Column(
                     children: [
                       for (final row in balances)
-                        ListTile(
+                        KListRow(
                           dense: true,
                           leading: SizedBox(width: 56, child: Mono(row.number ?? '')),
                           title: Text(row.name),
@@ -89,8 +88,8 @@ class _Ledger extends StatelessWidget {
           ),
     ];
     if (rows.isEmpty) return Muted(t.nothingBooked);
-    final muted = TextStyle(color: Brand.of(context).muted, fontWeight: FontWeight.w600, fontSize: 13);
-    return Card(
+    final muted = TextStyle(color: context.k.muted, fontWeight: FontWeight.w600, fontSize: 13);
+    return ListCard(
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Table(
@@ -182,11 +181,11 @@ class _OpeningBalancesState extends State<OpeningBalances> {
             if (view.balances.isEmpty)
               Muted(t.noOpening)
             else
-              Card(
+              ListCard(
                 child: Column(
                   children: [
                     for (final row in view.balances)
-                      ListTile(
+                      KListRow(
                         dense: true,
                         leading: SizedBox(width: 56, child: Mono(row.number ?? '')),
                         title: Text(row.name),
@@ -197,7 +196,7 @@ class _OpeningBalancesState extends State<OpeningBalances> {
               ),
             const SizedBox(height: 12),
             if (!_editing)
-              ButtonRow([OutlinedButton(onPressed: () => _start(view.start), child: Text(t.enterOpening))])
+              ButtonRow([KButton(label: t.enterOpening, onPressed: () => _start(view.start))])
             else
               Panel(
                 child: Form(
@@ -226,20 +225,21 @@ class _OpeningBalancesState extends State<OpeningBalances> {
                             if (_rows.length > 1)
                               Align(
                                 alignment: Alignment.centerLeft,
-                                child: TextButton(
+                                child: KButton(
+                                  label: t.remove,
                                   onPressed: () => setState(() => _rows.removeAt(i)),
-                                  child: Text(t.remove),
+                                  tone: KTone.quiet,
                                 ),
                               ),
                           ],
                         ),
                       ButtonRow([
-                        OutlinedButton(
+                        KButton(
+                          label: t.addLine,
                           onPressed: () => setState(() => _rows.add((account: '', amount: TextEditingController()))),
-                          child: Text(t.addLine),
                         ),
-                        OutlinedButton(onPressed: () => setState(() => _editing = false), child: Text(t.cancel)),
-                        FilledButton(onPressed: _save, child: Text(t.save)),
+                        KButton(label: t.cancel, onPressed: () => setState(() => _editing = false)),
+                        KButton(label: t.save, onPressed: _save, tone: KTone.primary),
                       ]),
                     ],
                   ),

@@ -36,7 +36,7 @@ The apps are a preview and **not signed** by a publisher yet:
 - **Linux** needs GTK 3 and libsecret, and a keyring that offers the Secret Service (GNOME Keyring, KWallet) for the
   token.
 
-Or build it yourself with [Flutter](https://docs.flutter.dev/get-started/install) 3.47: `flutter run -d macos` (or
+Or build it yourself with [Flutter](https://docs.flutter.dev/get-started/install) 3.50: `flutter run -d macos` (or
 `-d windows`, `-d linux`; Linux needs `libgtk-3-dev` and `libsecret-1-dev`).
 
 On the first start the app offers to **install spezado** on this device: it downloads
@@ -56,7 +56,7 @@ keeps its own token, which spezado can revoke (`GET`/`DELETE /api/v1/devices`).
 | `api/openapi.json` | the description of spezado's API, as spezado publishes it (MIT) |
 | `tool/generate.dart` | generates `lib/api/api.g.dart` from it: a class per schema, a method per operation |
 | `lib/api/transport.dart` | HTTP with the device's token, files, and the Server-Sent Events that say when books changed |
-| `lib/app/` | state, theme in spezado's brand, amounts and dates |
+| `lib/app/` | state, spezado's brand on [kernoid](https://kernoid.dev)'s design system (`kernoid_ui`, MIT), amounts and dates |
 | `lib/pages/`, `lib/widgets/` | the pages and what they share |
 | `lib/l10n/` | German and English (`app_de.arb`, `app_en.arb`) |
 

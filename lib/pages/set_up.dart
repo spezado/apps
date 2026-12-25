@@ -2,7 +2,7 @@
 // Setting up the first books: who they are for, from when, how profit is determined, VAT, the state whose holidays
 // move deadlines, and the chart of accounts.
 
-import 'package:flutter/material.dart';
+import 'package:kernoid_ui/ui.dart';
 
 import '../api/api.g.dart';
 import '../app/state.dart';
@@ -66,7 +66,8 @@ class _SetUpPageState extends State<SetUpPage> {
   @override
   Widget build(BuildContext context) {
     final t = context.t;
-    return Scaffold(
+    return KScaffold(
+      background: context.k.bg,
       body: PageFrame(
         title: t.setUpTitle,
         children: [
@@ -103,12 +104,11 @@ class _SetUpPageState extends State<SetUpPage> {
                     options: {'quarter': t.quarterly, 'month': t.monthly, 'year': t.yearly},
                     onChanged: (value) => setState(() => _vatPeriod = value),
                   ),
-                  CheckboxListTile(
-                    contentPadding: EdgeInsets.zero,
-                    controlAffinity: ListTileControlAffinity.leading,
-                    value: _vatExtended,
+                  KToggleRow(
+                    checkbox: true,
                     title: Text(t.vatExtended),
-                    onChanged: (value) => setState(() => _vatExtended = value ?? false),
+                    value: _vatExtended,
+                    onChanged: (value) => setState(() => _vatExtended = value),
                   ),
                 ],
                 Choice(
@@ -123,7 +123,7 @@ class _SetUpPageState extends State<SetUpPage> {
                   options: const {'de-skr03': 'SKR 03', 'de-skr04': 'SKR 04'},
                   onChanged: (value) => setState(() => _chart = value),
                 ),
-                ButtonRow([FilledButton(onPressed: _submit, child: Text(t.setUp))]),
+                ButtonRow([KButton(label: t.setUp, onPressed: _submit, tone: KTone.primary)]),
               ],
             ),
           ),

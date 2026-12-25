@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Closing a period, and the data transfer of the GoBD for an auditor.
 
-import 'package:flutter/material.dart';
+import 'package:kernoid_ui/ui.dart';
 
 import '../api/api.g.dart';
 import '../app/format.dart';
@@ -82,7 +82,7 @@ class _ClosingPageState extends State<ClosingPage> {
               children: [
                 Muted(t.closeHint),
                 DateField(label: t.closeUpTo, value: _to, onChanged: (value) => _to = value),
-                ButtonRow([FilledButton(onPressed: _close, child: Text(t.close))]),
+                ButtonRow([KButton(label: t.close, onPressed: _close, tone: KTone.primary)]),
               ],
             ),
           ),
@@ -107,7 +107,7 @@ class _ClosingPageState extends State<ClosingPage> {
                   value: _until,
                   onChanged: (value) => _until = value,
                 ),
-                ButtonRow([FilledButton(onPressed: _export, child: Text(t.exportZip))]),
+                ButtonRow([KButton(label: t.exportZip, onPressed: _export, tone: KTone.primary)]),
               ],
             ),
           ),

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // What needs review, each issue in a sentence.
 
-import 'package:flutter/material.dart';
+import 'package:kernoid_ui/ui.dart';
 
 import '../widgets/common.dart';
 
@@ -18,11 +18,11 @@ class ReviewPage extends StatelessWidget {
           load: (api, books, state) => api.review(books: books, lang: state.lang),
           builder: (context, issues) => issues.isEmpty
               ? Text(t.nothingToReview)
-              : Card(
+              : ListCard(
                   child: Column(
                     children: [
                       for (final issue in issues)
-                        ListTile(leading: const Icon(Icons.error_outline, size: 20), title: Text(issue)),
+                        KListRow(leading: const Icon(KIcons.flag, size: 20), title: Text(issue, maxLines: 12)),
                     ],
                   ),
                 ),

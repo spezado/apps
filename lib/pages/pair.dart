@@ -2,8 +2,7 @@
 // Pairing this device with spezado: the address it runs at and the code `spezado serve` shows – or the whole link it
 // prints, `http://127.0.0.1:8048/#pair=CODE`, pasted into the address.
 
-import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:kernoid_ui/ui.dart';
 
 import '../api/transport.dart';
 import '../app/state.dart';
@@ -63,8 +62,8 @@ class _PairPageState extends State<PairPage> {
   @override
   Widget build(BuildContext context) {
     final t = context.t;
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    return Scaffold(
+    return KScaffold(
+      background: context.k.bg,
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(32),
         child: Center(
@@ -74,20 +73,14 @@ class _PairPageState extends State<PairPage> {
               key: _form,
               child: FormColumn(
                 children: [
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: SvgPicture.asset(
-                      dark ? 'assets/brand/spezado-lockup-on-dark.svg' : 'assets/brand/spezado-lockup-on-light.svg',
-                      height: 56,
-                      semanticsLabel: 'spezado',
-                    ),
-                  ),
+                  Align(alignment: Alignment.centerLeft, child: const KBrandMark(size: 56)),
                   const SizedBox(height: 8),
-                  Text(t.pairTitle, style: Theme.of(context).textTheme.headlineMedium),
+                  Text(t.pairTitle, style: titleStyle(context)),
                   Muted(t.pairText),
-                  TextFormField(
+                  KTextFormField(
                     controller: _address,
-                    decoration: InputDecoration(labelText: t.address, helperText: t.addressHint),
+                    label: t.address,
+                    helper: t.addressHint,
                     onChanged: _split,
                     validator: (value) {
                       final uri = Uri.tryParse(value?.trim() ?? '');
@@ -98,8 +91,8 @@ class _PairPageState extends State<PairPage> {
                   Input(label: t.deviceName, controller: _name),
                   if (_failure case final failure?) Failure(failure),
                   ButtonRow([
-                    FilledButton(onPressed: _busy ? null : _pair, child: Text(t.pair)),
-                    if (widget.onBack case final back?) OutlinedButton(onPressed: back, child: Text(t.back)),
+                    KButton(label: t.pair, onPressed: _busy ? null : _pair, tone: KTone.primary),
+                    if (widget.onBack case final back?) KButton(label: t.back, onPressed: back),
                   ]),
                 ],
               ),

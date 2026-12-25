@@ -1,12 +1,11 @@
 // SPDX-License-Identifier: MIT
 // The bank: statements read from files, the entries not booked yet – by their proposal, or on an account by hand.
 
-import 'package:flutter/material.dart';
+import 'package:kernoid_ui/ui.dart';
 
 import '../api/api.g.dart';
 import '../app/format.dart';
 import '../app/state.dart';
-import '../app/theme.dart';
 import '../widgets/account_picker.dart';
 import '../widgets/common.dart';
 import '../widgets/files.dart';
@@ -47,9 +46,7 @@ class _BankPageState extends State<BankPage> {
       );
     });
     if (ok && mounted && imported != null) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(t.imported(imported!.entries, imported!.shownBefore + imported!.known))));
+      KToast.show(context, t.imported(imported!.entries, imported!.shownBefore + imported!.known));
     }
   }
 
@@ -76,7 +73,7 @@ class _BankPageState extends State<BankPage> {
     Accepted? accepted;
     final ok = await act(context, () async => accepted = await state.api!.acceptAll(books: state.books!));
     if (ok && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t.acceptedCount(accepted!.count))));
+      KToast.show(context, t.acceptedCount(accepted!.count));
     }
   }
 
@@ -98,7 +95,7 @@ class _BankPageState extends State<BankPage> {
   Widget build(BuildContext context) {
     final t = context.t;
     final state = AppScope.of(context);
-    final brand = Brand.of(context);
+    final k = context.k;
     return PageFrame(
       title: t.bank,
       children: [
@@ -106,17 +103,10 @@ class _BankPageState extends State<BankPage> {
           child: FormColumn(
             children: [
               Muted(t.statementHint),
-              TextField(
-                controller: _iban,
-                decoration: InputDecoration(labelText: t.ibanForCsv),
-              ),
+              KTextField(controller: _iban, label: t.ibanForCsv),
               ButtonRow([
-                FilledButton.icon(
-                  onPressed: _read,
-                  icon: const Icon(Icons.upload_file, size: 18),
-                  label: Text(t.readStatement),
-                ),
-                OutlinedButton(onPressed: _fetch, child: Text(t.fetch)),
+                KButton(label: t.readStatement, icon: KIcons.upload, onPressed: _read, tone: KTone.primary),
+                KButton(label: t.fetch, onPressed: _fetch),
               ]),
             ],
           ),
@@ -134,34 +124,34 @@ class _BankPageState extends State<BankPage> {
                 if (entries.any((e) => e.suggestion != null))
                   Padding(
                     padding: const EdgeInsets.only(bottom: 12),
-                    child: ButtonRow([FilledButton(onPressed: _acceptAll, child: Text(t.acceptAll))]),
+                    child: ButtonRow([KButton(label: t.acceptAll, onPressed: _acceptAll, tone: KTone.primary)]),
                   ),
-                Card(
+                ListCard(
                   child: Column(
                     children: [
                       for (final entry in entries) ...[
-                        ListTile(
+                        KListRow(
                           leading: SizedBox(width: 92, child: Text(date(entry.date, state.lang))),
                           title: Text(entry.text),
                           subtitle: entry.suggestion == null
                               ? null
-                              : Text(_proposal(context, entry), style: TextStyle(color: brand.accent)),
+                              : Text(_proposal(context, entry), style: TextStyle(color: k.accent)),
                           trailing: Money(entry.amount.value),
                         ),
                         Padding(
                           padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
                           child: ButtonRow([
                             if (entry.suggestion != null)
-                              FilledButton(onPressed: () => _accept(entry), child: Text(t.accept)),
-                            OutlinedButton(
+                              KButton(label: t.accept, onPressed: () => _accept(entry), tone: KTone.primary),
+                            KButton(
+                              label: t.bookEntry,
                               onPressed: () => setState(() => _open = _open == _key(entry) ? null : _key(entry)),
-                              child: Text(t.bookEntry),
                             ),
                           ]),
                         ),
                         if (_open == _key(entry))
                           _BookEntry(entry: entry, choices: choices, onBooked: () => setState(() => _open = null)),
-                        Divider(height: 1, color: brand.line),
+                        const KDivider(),
                       ],
                     ],
                   ),
@@ -236,7 +226,7 @@ class _BookEntryState extends State<_BookEntry> {
               onChosen: (account) => setState(() => _tax = taxFor(account, widget.choices.codes)),
             ),
             TaxField(codes: widget.choices.codes, value: _tax, onChanged: (value) => setState(() => _tax = value)),
-            ButtonRow([FilledButton(onPressed: _book, child: Text(t.bookEntry))]),
+            ButtonRow([KButton(label: t.bookEntry, onPressed: _book, tone: KTone.primary)]),
           ],
         ),
       ),

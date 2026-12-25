@@ -1,12 +1,11 @@
 // SPDX-License-Identifier: MIT
 // The bookings of the year by date; one chosen shows its lines and can be reversed.
 
-import 'package:flutter/material.dart';
+import 'package:kernoid_ui/ui.dart';
 
 import '../api/api.g.dart';
 import '../app/format.dart';
 import '../app/state.dart';
-import '../app/theme.dart';
 import '../widgets/common.dart';
 
 class JournalPage extends StatefulWidget {
@@ -30,15 +29,12 @@ class _JournalPageState extends State<JournalPage> {
           load: (api, books, state) => api.journal(books: books, year: state.year, lang: state.lang),
           builder: (context, entries) {
             if (entries.isEmpty) return Muted(t.nothingBooked);
-            final brand = Brand.of(context);
-            return Card(
+            return ListCard(
               child: Column(
                 children: [
                   for (final entry in entries) ...[
-                    ListTile(
+                    KListRow(
                       selected: entry.event == _selected,
-                      selectedColor: brand.text,
-                      selectedTileColor: brand.accent.withValues(alpha: 0.12),
                       onTap: () => setState(() => _selected = entry.event == _selected ? null : entry.event),
                       leading: SizedBox(width: 92, child: Text(date(entry.date, state.lang))),
                       title: Text(entry.text),
@@ -50,7 +46,7 @@ class _JournalPageState extends State<JournalPage> {
                       trailing: Money(entry.amount.value),
                     ),
                     if (entry.event == _selected) _Detail(entry: entry),
-                    Divider(height: 1, color: brand.line),
+                    const KDivider(),
                   ],
                 ],
               ),
@@ -109,7 +105,7 @@ class _DetailState extends State<_Detail> {
           if (reversible) ...[
             const SizedBox(height: 12),
             if (_date == null)
-              ButtonRow([OutlinedButton(onPressed: () => setState(() => _date = today()), child: Text(t.reverse))])
+              ButtonRow([KButton(label: t.reverse, onPressed: () => setState(() => _date = today()))])
             else
               Form(
                 key: _form,
@@ -119,8 +115,8 @@ class _DetailState extends State<_Detail> {
                     DateField(label: t.date, value: _date!, onChanged: (value) => _date = value),
                     Input(label: t.reason, controller: _reason),
                     ButtonRow([
-                      FilledButton(onPressed: _reverse, child: Text(t.reverse)),
-                      OutlinedButton(onPressed: () => setState(() => _date = null), child: Text(t.cancel)),
+                      KButton(label: t.reverse, onPressed: _reverse, tone: KTone.primary),
+                      KButton(label: t.cancel, onPressed: () => setState(() => _date = null)),
                     ]),
                   ],
                 ),
