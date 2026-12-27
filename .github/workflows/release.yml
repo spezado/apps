@@ -1,7 +1,11 @@
 # SPDX-License-Identifier: MIT
-# A release for a tag v*: the desktop app built per platform, packed with the licences, and published as a GitHub
-# pre-release with checksums and the notes of CHANGELOG.md. Only the GitHub CLI of the runners is used beyond the
-# actions of the CI, pinned by commit. The macOS app is not signed with a Developer ID (see README.md).
+# A release, from a tag `vX.Y.Z` on a commit of main. The checks do not run again: `candidate` waits for main's run of
+# ci.yml on the commit and checks version and changelog (scripts/release-check.sh). `build` builds the desktop app for
+# macOS, Windows and Linux and packs it with the licences. Then `approve` waits for a maintainer – the environment
+# `release`, the only one with reviewers –, and `announce` makes the release on GitHub from the changelog, with every
+# package and their SHA-256 sums; before 1.0 a pre-release. Until then nothing carries the version in public: the packages
+# are artifacts of the run. The macOS app is not signed with a Developer ID (README.md). Flutter as in ci.yml. Actions are
+# pinned by commit, with the version as a comment.
 name: Release
 
 on:
@@ -9,41 +13,81 @@ on:
     tags: ["v*"]
 
 permissions:
-  contents: write
+  contents: read
 
 env:
   FLUTTER_VERSION: 3.47.8
 
 jobs:
-  draft:
+  # What the tag would release: a commit of main whose run of ci.yml passed, with the tag's version everywhere. Waits
+  # for main's run when the commit and the tag were pushed together. Only reads.
+  candidate:
     runs-on: ubuntu-latest
+    timeout-minutes: 130
+    permissions:
+      actions: read
+      contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: A draft release with the notes of this version
+        with:
+          fetch-depth: 0
+      - name: The tag is on main
+        run: |
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main \
+            || { echo "::error::$GITHUB_REF_NAME is not on main: release a commit of main"; exit 1; }
+      - name: The checkout is this release
+        run: scripts/release-check.sh "${GITHUB_REF_NAME#v}"
+      # GitHub makes a missing environment by itself, without reviewers: `approve` would then ask nobody.
+      - name: The environment `release` has a reviewer
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
         run: |
-          version="${TAG#v}"
-          grep -q "^version: $version+" pubspec.yaml || { echo "pubspec.yaml is not at $version"; exit 1; }
-          awk -v v="$version" '$0 ~ "^## " v " " {on=1; next} /^## / {on=0} on' CHANGELOG.md > notes.md
-          gh release create "$TAG" --draft --verify-tag --title "spezado apps $version" --notes-file notes.md
+          reviewers=$(gh api "repos/$GITHUB_REPOSITORY/environments/release" \
+            --jq '[.protection_rules[] | select(.type == "required_reviewers") | .reviewers[]] | length') || reviewers=0
+          [ "$reviewers" -gt 0 ] 2>/dev/null \
+            || { echo "::error::the environment release is missing or has no required reviewers (Settings → Environments)"; exit 1; }
+      - name: Main's run of ci.yml passed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for _ in $(seq 1 120); do
+            # The commit's newest run on main: its conclusion, else its status; nothing if there is none (yet).
+            state=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$GITHUB_SHA&branch=main" \
+              --jq '[.workflow_runs[] | select(.event == "push" or .event == "workflow_dispatch")][0] | .conclusion // .status // ""') || state=
+            case "$state" in
+              success) echo "main's run of $GITHUB_SHA passed"; exit 0 ;;
+              failure|cancelled|timed_out|startup_failure|action_required|stale|skipped|neutral)
+                echo "::error::main's run of $GITHUB_SHA ended with $state: release a commit that passed"; exit 1 ;;
+            esac
+            echo "waiting for main's run of $GITHUB_SHA (${state:-none yet})"
+            sleep 60
+          done
+          echo "::error::no finished run of ci.yml for $GITHUB_SHA: push the commit to main and let its run pass first"; exit 1
 
+  # Which Mac `build` takes: the organisation's own if it is online, else GitHub's.
+  mac:
+    needs: candidate
+    uses: falkoss/starterpack/.github/workflows/macos-runner.yml@ecd773ca4e2203c50e1a99ce29de24acbc12ec79
+    secrets:
+      RUNNERS_TOKEN: ${{ secrets.RUNNERS_TOKEN }}
+
+  # Before the approval, so that an app that does not build stops the release while nothing is public.
   build:
-    needs: draft
+    needs: mac
     strategy:
       fail-fast: false
       matrix:
         include:
           - platform: macos
-            runner: macos-latest
+            runner: macos
           - platform: windows-x86_64
             runner: windows-latest
           - platform: linux-x86_64
             runner: ubuntu-latest
           - platform: linux-arm64
             runner: ubuntu-24.04-arm
-    runs-on: ${{ matrix.runner }}
+    runs-on: ${{ matrix.runner == 'macos' && fromJSON(needs.mac.outputs.runner) || matrix.runner }}
+    timeout-minutes: 60
     defaults:
       run:
         shell: bash
@@ -58,43 +102,67 @@ jobs:
       - name: Libraries for Linux – GTK, and libsecret for the keychain
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev libsecret-1-dev
-      - run: $FLUTTER pub get --enforce-lockfile
-      - name: Build, pack and upload, with a checksum
+      - name: Build and pack, with the licences
         env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
           PLATFORM: ${{ matrix.platform }}
         run: |
-          name="spezado-app-${TAG#v}-$PLATFORM"
+          name="spezado-app-${GITHUB_REF_NAME#v}-$PLATFORM"
+          mkdir -p dist
+          if [ "$PLATFORM" = macos ]; then scripts/release-macos.sh "dist/$name.zip"; exit; fi
+          "$FLUTTER" pub get --enforce-lockfile
           mkdir "$name"
           cp -R LICENSE LICENSES README.md CHANGELOG.md "$name/"
           case "$PLATFORM" in
-            macos)
-              "$FLUTTER" build macos --release
-              ditto build/macos/Build/Products/Release/spezado.app "$name/spezado.app"
-              ditto -c -k --keepParent "$name" "$name.zip"
-              archive="$name.zip" ;;
             windows-*)
               "$FLUTTER" build windows --release
               cp -R build/windows/x64/runner/Release/. "$name/"
-              7z a -tzip "$name.zip" "$name" > /dev/null
-              archive="$name.zip" ;;
+              7z a -tzip "dist/$name.zip" "$name" > /dev/null ;;
             linux-*)
               "$FLUTTER" build linux --release
               arch=$([[ "$PLATFORM" == *arm64 ]] && echo arm64 || echo x64)
               cp -R "build/linux/$arch/release/bundle/." "$name/"
-              tar -czf "$name.tar.gz" "$name"
-              archive="$name.tar.gz" ;;
+              tar -czf "dist/$name.tar.gz" "$name" ;;
           esac
-          if command -v sha256sum > /dev/null; then sha256sum "$archive" > "$archive.sha256"; else shasum -a 256 "$archive" > "$archive.sha256"; fi
-          gh release upload "$TAG" "$archive" "$archive.sha256"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: app-${{ matrix.platform }}
+          path: dist/*
+          if-no-files-found: error
 
-  publish:
+  # The one approval of a release, before anything carries its version in public.
+  approve:
     needs: build
     runs-on: ubuntu-latest
+    environment: release
+    permissions: {}
     steps:
-      - name: Publish the draft
+      - run: echo "$GITHUB_REF_NAME becomes a release on GitHub"
+
+  # The release on GitHub, with every package and their SHA-256 sums. One that is there already is left alone, so the job
+  # can run again.
+  announce:
+    needs: approve
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: app-*
+          merge-multiple: true
+          path: dist
+      - name: The release with its packages
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
-        run: gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false --prerelease
+        run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then echo "$GITHUB_REF_NAME is there already"; exit 0; fi
+          version="${GITHUB_REF_NAME#v}"
+          scripts/release-notes.sh "$version" > notes.md
+          cd dist
+          packages=(spezado-app-"$version"-*)
+          test "${#packages[@]}" -eq 4 || { echo "::error::4 packages expected:"; ls; exit 1; }
+          sha256sum "${packages[@]}" > SHA256SUMS
+          before=(); case "$version" in 0.*|*-*) before=(--prerelease) ;; esac
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag "${before[@]}" \
+            --title "spezado apps $version" --notes-file ../notes.md "${packages[@]}" SHA256SUMS
