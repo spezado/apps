@@ -20,7 +20,7 @@ and licensed under **MIT**.
 ## Try it
 
 Download the app for your platform from the [releases](https://github.com/spezado/apps/releases), check it against
-its SHA-256 file and unpack it:
+the release's `SHA256SUMS` (up to 0.2.0 a file `.sha256` beside each archive) and unpack it:
 
 | Platform | Archive | Start |
 |---|---|---|
@@ -74,10 +74,12 @@ flutter test integration_test -d macos --dart-define=ADDRESS=http://127.0.0.1:80
 
 - **Everything included** – one edition, every feature free.
 - **No telemetry** – only connections that are technically needed or that users start themselves.
+- **Own code first** – what the apps take from outside the falkOSS stack has its reason in `dependencies.toml`.
 
 ## Licence
 
-[MIT](LICENSE), also the description of spezado's API in `api/openapi.json`. The brand's artwork comes from
+[MIT](LICENSE), also the description of spezado's API in `api/openapi.json`; the documentation in `docs/` is
+[CC BY 4.0](LICENSES/CC-BY-4.0.txt). The brand's artwork comes from
 [spezado/brand](https://github.com/spezado/brand) under CC BY-ND 4.0, the Domitian fonts under OFL-1.1 – see
 `REUSE.toml`; spezado's name and brand belong to falkOSS. Contributions with a
 [DCO](https://developercertificate.org) sign-off (`git commit -s`), no CLA.

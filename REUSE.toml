@@ -9,6 +9,13 @@ precedence = "aggregate"
 SPDX-FileCopyrightText = "falkOSS – Falcon Lake Open Source Software gUG (haftungsbeschränkt) i. G. and the spezado contributors"
 SPDX-License-Identifier = "MIT"
 
+# Documentation prose.
+[[annotations]]
+path = "docs/**"
+precedence = "override"
+SPDX-FileCopyrightText = "falkOSS – Falcon Lake Open Source Software gUG (haftungsbeschränkt) i. G. and the spezado contributors"
+SPDX-License-Identifier = "CC-BY-4.0"
+
 # Copies of the brand's artwork from spezado/brand – to be passed on unchanged; name and brand are falkOSS's.
 [[annotations]]
 path = ["assets/brand/**", "macos/Runner/Assets.xcassets/AppIcon.appiconset/*.png", "windows/runner/resources/app_icon.ico"]

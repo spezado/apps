@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: CC-BY-4.0 -->
 # spezado apps – plan
 
 What the Flutter apps are for, how they relate to spezado and when they are built. The design of spezado itself is
