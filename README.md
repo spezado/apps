@@ -3,11 +3,11 @@
 The **desktop and mobile apps** of [spezado](https://spezado.app) – free accounting for everyone – built with Flutter
 and licensed under **MIT**.
 
-> **Status: 0.2.0, a preview for the desktop.** The app does what the web app of spezado 0.1.0 does – pairing, setting
-> up books, overview, journal with reversals, booking (gross amount or lines), accounts with ledgers and opening
-> balances, bank statements and open entries, documents and e-invoices, invoices (XRechnung, ZUGFeRD), reports, review,
-> closing and the GoBD export – and installs spezado on this device by itself. Synchronisation between devices, new in
-> spezado 0.2, follows. Phones and tablets follow once they can reach spezado over TLS; the plan is in
+> **Status: a preview for the desktop** ([what changed](CHANGELOG.md)). The app keeps books with spezado 0.4: setting them
+> up, overview, journal with reversals, booking (gross amount or lines), accounts with ledgers and opening balances, bank
+> statements and open entries, receipts read by their text and e-invoices, invoices (XRechnung, ZUGFeRD), reports, review,
+> closing and the GoBD export – and installs spezado on this device by itself. Payroll, taxes, fixed assets, contacts,
+> filings and synchronisation are in spezado's web app, not here yet. Phones and tablets follow; the plan is in
 > [docs/plan.md](docs/plan.md).
 
 ## What they are
@@ -40,10 +40,13 @@ Or build it yourself with [Flutter](https://docs.flutter.dev/get-started/install
 `-d windows`, `-d linux`; Linux needs `libgtk-3-dev` and `libsecret-1-dev`).
 
 On the first start the app offers to **install spezado** on this device: it downloads
-[spezado](https://github.com/spezado/spezado/releases) 0.3.0 from its release, checks it against the SHA-256 pinned in
+[spezado](https://github.com/spezado/spezado/releases) from its release, checks it against the SHA-256 pinned in
 the app, starts it with its icon in the menu bar or the system tray (`spezado tray`; on Linux `spezado serve` without
 an icon), pairs with it and – if you want – has it start at login. spezado keeps running when you close the app;
 quit it from its icon. Nothing to do in a terminal.
+
+A newer app **updates the spezado it installed**: it asks first, downloads the new one, ends the old one and pairs again;
+the books stay where they are. A spezado from elsewhere has to be 0.4 or newer; the app says so if it is not.
 
 If spezado runs already – started by yourself, on Intel Macs, or elsewhere – choose *spezado runs already* and enter
 the code `spezado serve` or `spezado tray` shows, or paste the whole link `http://127.0.0.1:8048/#pair=…`. The app
@@ -63,12 +66,14 @@ keeps its own token, which spezado can revoke (`GET`/`DELETE /api/v1/devices`).
 When spezado's API changes, copy its `api/openapi.json` here and run `dart run tool/generate.dart`; CI checks that
 the generated client is up to date. `dart format`, `flutter analyze` and `flutter test` must pass.
 
-The test in `integration_test/` drives the app against a spezado that runs, with a fresh workspace:
+The test `integration_test/app_test.dart` drives the app against a spezado that runs, with a fresh workspace:
 
 ```sh
 spezado --dir /tmp/ws init && spezado --dir /tmp/ws serve --port 8049
-flutter test integration_test -d macos --dart-define=ADDRESS=http://127.0.0.1:8049 --dart-define=CODE=…
+flutter test integration_test/app_test.dart -d macos --dart-define=ADDRESS=http://127.0.0.1:8049 --dart-define=CODE=…
 ```
+
+Installing and updating have tests of their own, `install_test.dart` and `update_test.dart`; how to run them is at their top.
 
 ## Same rules as spezado
 

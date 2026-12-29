@@ -377,7 +377,7 @@ abstract class AppLocalizations {
   /// No description provided for @documentHint.
   ///
   /// In en, this message translates to:
-  /// **'An e-invoice (XRechnung, ZUGFeRD) comes with a booking proposal; a PDF or a photo is filed to book by hand.'**
+  /// **'An e-invoice (XRechnung, ZUGFeRD) comes with a booking proposal, and so does a receipt whose text can be read; anything else is filed to book by hand.'**
   String get documentHint;
 
   /// No description provided for @documents.
@@ -1273,6 +1273,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pages'**
   String get pages;
+
+  /// No description provided for @updateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Update spezado'**
+  String get updateTitle;
+
+  /// No description provided for @updateFound.
+  ///
+  /// In en, this message translates to:
+  /// **'spezado {version} runs at {address}, which is too old for this app.'**
+  String updateFound(String version, String address);
+
+  /// No description provided for @updateElsewhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Update spezado there to {version} or later, then try again.'**
+  String updateElsewhere(String version);
+
+  /// No description provided for @updateText.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloads spezado {version} from its release on GitHub, checks it, ends the earlier version and starts the new one.'**
+  String updateText(String version);
+
+  /// No description provided for @updateBooks.
+  ///
+  /// In en, this message translates to:
+  /// **'Your books stay; spezado takes them over when it first starts and encrypts them. Books from before 0.4 are left beside them in the folder “before-0.4”, unencrypted: delete it once you have seen that your books are complete.'**
+  String get updateBooks;
+
+  /// No description provided for @update.
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get update;
+
+  /// No description provided for @quitFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'A spezado that this app did not install still runs. Quit it – from its icon, or where you started it –, then try again.'**
+  String get quitFirst;
+
+  /// No description provided for @checkReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Read from the text of the receipt – please check date, amounts and account.'**
+  String get checkReading;
+
+  /// No description provided for @vatNotRead.
+  ///
+  /// In en, this message translates to:
+  /// **'The VAT could not be read; the proposal is without it.'**
+  String get vatNotRead;
+
+  /// No description provided for @documentContact.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact'**
+  String get documentContact;
+
+  /// No description provided for @noContact.
+  ///
+  /// In en, this message translates to:
+  /// **'none'**
+  String get noContact;
+
+  /// No description provided for @keepNewContact.
+  ///
+  /// In en, this message translates to:
+  /// **'keep as a new contact'**
+  String get keepNewContact;
+
+  /// No description provided for @byVatId.
+  ///
+  /// In en, this message translates to:
+  /// **'by VAT ID'**
+  String get byVatId;
+
+  /// No description provided for @byTaxNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'by tax number'**
+  String get byTaxNumber;
+
+  /// No description provided for @byBankAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'by IBAN'**
+  String get byBankAccount;
+
+  /// No description provided for @byName.
+  ///
+  /// In en, this message translates to:
+  /// **'by name'**
+  String get byName;
+
+  /// No description provided for @searchDocuments.
+  ///
+  /// In en, this message translates to:
+  /// **'Find in documents'**
+  String get searchDocuments;
+
+  /// No description provided for @nothingFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing found.'**
+  String get nothingFound;
+
+  /// No description provided for @keepUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'keep until {day} at least'**
+  String keepUntil(String day);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

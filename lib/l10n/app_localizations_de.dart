@@ -154,7 +154,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get documentHint =>
-      'Eine E-Rechnung (XRechnung, ZUGFeRD) bringt einen Buchungsvorschlag mit; ein PDF oder Foto wird abgelegt und selbst gebucht.';
+      'Eine E-Rechnung (XRechnung, ZUGFeRD) kommt mit einem Buchungsvorschlag, ebenso ein Beleg, dessen Text sich lesen lässt; alles andere wird abgelegt und von Hand gebucht.';
 
   @override
   String get documents => 'Belege';
@@ -621,4 +621,71 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get pages => 'Seiten';
+
+  @override
+  String get updateTitle => 'spezado aktualisieren';
+
+  @override
+  String updateFound(String version, String address) {
+    return 'Unter $address läuft spezado $version; das ist für diese App zu alt.';
+  }
+
+  @override
+  String updateElsewhere(String version) {
+    return 'Aktualisiere spezado dort auf $version oder neuer und versuche es dann erneut.';
+  }
+
+  @override
+  String updateText(String version) {
+    return 'Lädt spezado $version aus seinem Release auf GitHub, prüft es, beendet die ältere Version und startet die neue.';
+  }
+
+  @override
+  String get updateBooks =>
+      'Deine Bücher bleiben: spezado übernimmt sie beim ersten Start und verschlüsselt sie. Bücher von vor 0.4 bleiben daneben im Ordner „before-0.4“ liegen, unverschlüsselt: lösche ihn, sobald du gesehen hast, dass deine Bücher vollständig sind.';
+
+  @override
+  String get update => 'Aktualisieren';
+
+  @override
+  String get quitFirst =>
+      'Es läuft noch ein spezado, das nicht von dieser App installiert wurde. Beende es – über sein Symbol oder dort, wo du es gestartet hast – und versuche es dann erneut.';
+
+  @override
+  String get checkReading => 'Aus dem Text des Belegs gelesen – bitte Datum, Beträge und Konto prüfen.';
+
+  @override
+  String get vatNotRead => 'Die Umsatzsteuer war nicht lesbar; der Vorschlag ist ohne sie.';
+
+  @override
+  String get documentContact => 'Kontakt';
+
+  @override
+  String get noContact => 'keiner';
+
+  @override
+  String get keepNewContact => 'als neuen Kontakt anlegen';
+
+  @override
+  String get byVatId => 'über USt-IdNr.';
+
+  @override
+  String get byTaxNumber => 'über Steuernummer';
+
+  @override
+  String get byBankAccount => 'über IBAN';
+
+  @override
+  String get byName => 'über den Namen';
+
+  @override
+  String get searchDocuments => 'In Belegen suchen';
+
+  @override
+  String get nothingFound => 'Nichts gefunden.';
+
+  @override
+  String keepUntil(String day) {
+    return 'aufbewahren mindestens bis $day';
+  }
 }

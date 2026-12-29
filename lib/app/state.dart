@@ -18,6 +18,9 @@ import '../install/installer.dart';
 /// Where `spezado serve` runs by default.
 final defaultAddress = Uri.parse('http://127.0.0.1:8048');
 
+/// The oldest spezado this app can talk to.
+const oldestSpezado = '0.4.0';
+
 enum Screen { overview, journal, bank, documents, invoices, accounts, reports, review, closing, book }
 
 class AppState extends ChangeNotifier {
@@ -35,7 +38,6 @@ class AppState extends ChangeNotifier {
     final address = Uri.tryParse(_preferences.getString(_addressKey) ?? '');
     if (address != null && token != null) {
       _connect(address, token);
-      _startIfInstalled(address);
     }
   }
 
@@ -51,15 +53,40 @@ class AppState extends ChangeNotifier {
   /// Whether the app can install spezado on this device: the desktop, where spezado has a release.
   bool get canInstall => (Platform.isMacOS || Platform.isWindows || Platform.isLinux) && installer.supported;
 
-  /// Starts spezado if the app installed it and it does not answer – after a restart, when it does not start at
-  /// login.
-  Future<void> _startIfInstalled(Uri address) async {
-    if (!canInstall || address != installer.address || await Installer.answers(address)) return;
-    if (await installer.binary() == null) return;
+  /// The version of the spezado paired with when it is too old for this app, or – empty – when the app installed an
+  /// earlier one that does not run; null when all is well.
+  String? outdated;
+
+  /// Whether the app can put its own version in the place of the one that is too old.
+  bool get canUpdate => canInstall && address == installer.address;
+
+  /// Looks at the spezado paired with. One the app installed is to be the version this app comes with; any other new
+  /// enough to talk to. Starts the app's own if it does not answer – after a restart, when it does not start at login.
+  Future<void> check() async {
+    final address = this.address;
+    final version = await Installer.versionAt(address);
+    final own = canUpdate && await installer.hasOlder() && await installer.binary() == null;
+    outdated = switch (version) {
+      null => own ? '' : null,
+      _ => Installer.isOlder(version, own ? installer.version : oldestSpezado) ? version : null,
+    };
+    if (outdated != null) return notifyListeners();
+    if (version != null) return loadBooks();
+    if (!canUpdate || await installer.binary() == null) return;
     await installer.start();
     for (var i = 0; i < 20 && !await Installer.answers(address); i++) {
       await Future<void>.delayed(const Duration(milliseconds: 250));
     }
+    await loadBooks();
+  }
+
+  /// Puts the version this app comes with in the place of the one that is too old, on the same books, and pairs with
+  /// it. Downloads first: if that fails, the earlier one runs on.
+  Future<void> update({required bool atLogin, void Function(double share)? progress}) async {
+    await installer.install(progress: progress);
+    await installer.stopOlder();
+    await installAndPair(atLogin: atLogin);
+    outdated = null;
     await loadBooks();
   }
 
@@ -71,7 +98,8 @@ class AppState extends ChangeNotifier {
     final code = Installer.newPairingCode();
     await installer.start(pairing: code);
     ApiException? last;
-    for (var i = 0; i < 60; i++) {
+    // The first start after an update takes the books over, which may take a while.
+    for (var i = 0; i < 240; i++) {
       try {
         await pair(installer.address, code, deviceName());
         last = null;
@@ -127,10 +155,12 @@ class AppState extends ChangeNotifier {
   String? get books => current?.id;
 
   void _connect(Uri address, String token) {
+    _changes?.cancel();
+    _transport?.close();
     _transport = Transport(address, token: token);
     api = SpezadoApi(_transport!);
     _changes = _transport!.changes().listen((_) => changed());
-    loadBooks();
+    check();
   }
 
   /// Pairs this device with the code `spezado serve` shows; throws what went wrong.
@@ -156,6 +186,7 @@ class AppState extends ChangeNotifier {
     _transport = null;
     api = null;
     allBooks = null;
+    outdated = null;
     await _secrets.setToken(null);
     notifyListeners();
   }
@@ -168,7 +199,7 @@ class AppState extends ChangeNotifier {
 
   Future<void> loadBooks() async {
     final api = this.api;
-    if (api == null) return;
+    if (api == null || outdated != null) return;
     try {
       allBooks = await api.books();
       failure = null;

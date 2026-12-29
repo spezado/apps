@@ -154,7 +154,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get documentHint =>
-      'An e-invoice (XRechnung, ZUGFeRD) comes with a booking proposal; a PDF or a photo is filed to book by hand.';
+      'An e-invoice (XRechnung, ZUGFeRD) comes with a booking proposal, and so does a receipt whose text can be read; anything else is filed to book by hand.';
 
   @override
   String get documents => 'Documents';
@@ -620,4 +620,71 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pages => 'Pages';
+
+  @override
+  String get updateTitle => 'Update spezado';
+
+  @override
+  String updateFound(String version, String address) {
+    return 'spezado $version runs at $address, which is too old for this app.';
+  }
+
+  @override
+  String updateElsewhere(String version) {
+    return 'Update spezado there to $version or later, then try again.';
+  }
+
+  @override
+  String updateText(String version) {
+    return 'Downloads spezado $version from its release on GitHub, checks it, ends the earlier version and starts the new one.';
+  }
+
+  @override
+  String get updateBooks =>
+      'Your books stay; spezado takes them over when it first starts and encrypts them. Books from before 0.4 are left beside them in the folder “before-0.4”, unencrypted: delete it once you have seen that your books are complete.';
+
+  @override
+  String get update => 'Update';
+
+  @override
+  String get quitFirst =>
+      'A spezado that this app did not install still runs. Quit it – from its icon, or where you started it –, then try again.';
+
+  @override
+  String get checkReading => 'Read from the text of the receipt – please check date, amounts and account.';
+
+  @override
+  String get vatNotRead => 'The VAT could not be read; the proposal is without it.';
+
+  @override
+  String get documentContact => 'Contact';
+
+  @override
+  String get noContact => 'none';
+
+  @override
+  String get keepNewContact => 'keep as a new contact';
+
+  @override
+  String get byVatId => 'by VAT ID';
+
+  @override
+  String get byTaxNumber => 'by tax number';
+
+  @override
+  String get byBankAccount => 'by IBAN';
+
+  @override
+  String get byName => 'by name';
+
+  @override
+  String get searchDocuments => 'Find in documents';
+
+  @override
+  String get nothingFound => 'Nothing found.';
+
+  @override
+  String keepUntil(String day) {
+    return 'keep until $day at least';
+  }
 }

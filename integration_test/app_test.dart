@@ -17,9 +17,13 @@ import 'package:kernoid_ui/ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:spezado/app/app.dart';
 import 'package:spezado/app/state.dart';
+import 'package:spezado/widgets/files.dart';
 
 const address = String.fromEnvironment('ADDRESS', defaultValue: 'http://127.0.0.1:8049');
 const code = String.fromEnvironment('CODE');
+
+/// A photo of a receipt to read, such as spezado's `crates/spezado-receipts/tests/data/receipt.jpg`; left out without.
+const receipt = String.fromEnvironment('RECEIPT');
 
 /// Lets animations run a while – a spinner never settles.
 Future<void> settle(WidgetTester tester) async {
@@ -120,6 +124,27 @@ void main() {
       await go(tester, page);
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 600)));
       await picture(tester, name);
+    }
+
+    if (receipt.isNotEmpty) {
+      await go(tester, 'Documents');
+      chosenByTest = (name: 'receipt.jpg', bytes: File(receipt).readAsBytesSync());
+      await tester.tap(find.widgetWithText(KButton, 'Read a document'));
+      await until(tester, find.textContaining('Read from the text of the receipt'));
+      chosenByTest = null;
+      await picture(tester, '13a-receipt');
+      await tester.ensureVisible(find.widgetWithText(KButton, 'File and book'));
+      await tester.tap(find.widgetWithText(KButton, 'File and book'));
+      await until(tester, find.textContaining('keep until'));
+      await tester.enterText(find.widgetWithText(KTextField, 'Find in documents'), 'nowhereinit');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await until(tester, find.text('Nothing found.'));
+      // Enter took the focus from the field.
+      await tester.tap(find.widgetWithText(KTextField, 'Find in documents'));
+      await settle(tester);
+      await tester.enterText(find.widgetWithText(KTextField, 'Find in documents'), '');
+      await until(tester, find.textContaining('keep until'));
+      await picture(tester, '13b-documents');
     }
 
     state.setLang('de');

@@ -11,8 +11,13 @@ import 'common.dart';
 /// A file chosen: its name and content.
 typedef Chosen = ({String name, Uint8List bytes});
 
+/// What a test chooses in the place of the system's dialog.
+@visibleForTesting
+Chosen? chosenByTest;
+
 /// Lets people choose a file of the kinds given; null if they chose none.
 Future<Chosen?> chooseFile(String label, List<String> extensions, {bool images = false}) async {
+  if (chosenByTest case final chosen?) return chosen;
   final file = await openFile(
     acceptedTypeGroups: [
       XTypeGroup(

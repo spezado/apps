@@ -5,7 +5,6 @@
 
 [pub]
 crypto = "SHA-256 of the spezado that is downloaded, by the Dart team"
-cupertino_icons = "OPEN: nothing uses it; it goes with the move to kernoid's design system"
 file_selector = "the system's dialogs for opening and saving files, by the Flutter team"
 flutter_lints = "the lints Flutter's own project recommends; only for the analysis"
 flutter_secure_storage = "OPEN: keeps the device's token in the system's key store; kernoid's own key store for apps is to replace it"

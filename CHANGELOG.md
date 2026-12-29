@@ -2,11 +2,30 @@
 
 ## [Unreleased]
 
-- **On kernoid's design system:** every page uses `kernoid_ui` (MIT) in spezado's brand – no Material, no Cupertino. Its
+## [0.3.0] – 2026-12-29
+
+On spezado 0.4.2. **Update if you use 0.2.0:** the spezado 0.3.0 it installed can be brought down by a small PDF made for it
+([GHSA-232f-f577-vx98](https://github.com/spezado/spezado/security/advisories/GHSA-232f-f577-vx98)).
+
+### Added
+
+- **The app updates the spezado it installed:** it asks first, downloads the new version and checks it, ends the old one,
+  starts the new one on the same books and pairs again. spezado 0.4 takes the books over when it first starts and encrypts
+  them; the old files stay beside them in the folder `before-0.4`, unencrypted, to be deleted by hand.
+- A spezado from elsewhere that is older than 0.4 is named as too old, instead of pages that fail.
+- **Receipts are read:** a photo or a PDF without an e-invoice comes with a booking proposal from its text, to be checked;
+  the account can be changed.
+- The other party of an e-invoice becomes a contact, one there is or a new one.
+- Documents are found by the words in them, and show until when the law wants them kept.
+
+### Changed
+
+- **On kernoid's design system:** every page uses `kernoid_ui` 0.12 (MIT) in spezado's brand – no Material, no Cupertino. Its
   shell is left out on purpose: it needs kernoid's native library and account, and the apps speak only spezado's API.
 - Narrow windows show the pages in a menu at the top.
 - The address of a spezado on this device is filled in when pairing.
-- Built with Flutter 3.50.
+- Pinned: spezado 0.4.2; the client follows its API. Built with Flutter 3.50.
+- A release has one file `SHA256SUMS` instead of a `.sha256` beside each archive.
 
 ## [0.2.0] – 2026-10-29
 

@@ -19,6 +19,7 @@ import '../pages/welcome.dart';
 import '../pages/reports.dart';
 import '../pages/review.dart';
 import '../pages/set_up.dart';
+import '../pages/update.dart';
 import '../widgets/common.dart';
 import 'state.dart';
 import 'theme.dart';
@@ -58,6 +59,7 @@ class _Home extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
+    if (state.outdated != null) return const UpdatePage();
     if (!state.paired) return const WelcomePage();
     if (state.allBooks == null) {
       return KScaffold(

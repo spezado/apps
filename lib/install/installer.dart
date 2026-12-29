@@ -4,6 +4,7 @@
 // one (`spezado tray`), else as the server alone (`spezado serve`). It runs on its own: closing the app leaves it
 // running, and it can start at login.
 
+import 'dart:convert';
 import 'dart:ffi' show Abi;
 import 'dart:io';
 import 'dart:math';
@@ -118,6 +119,68 @@ class Installer {
     }
   }
 
+  /// Whether the app has installed a version before the one it installs now.
+  Future<bool> hasOlder() async {
+    if (binaryOverride != null) return false;
+    final all = Directory('${(await getApplicationSupportDirectory()).path}/spezado');
+    if (!await all.exists()) return false;
+    return all.list().any((entry) {
+      final name = entry.uri.pathSegments.lastWhere((segment) => segment.isNotEmpty);
+      return entry is Directory && isOlder(name, spezadoVersion);
+    });
+  }
+
+  /// Ends the spezado of an earlier version that this app installed and that still runs. One from elsewhere is left
+  /// alone: the person quits it.
+  Future<void> stopOlder() async {
+    if (binaryOverride != null) return;
+    final all = _plain('${(await getApplicationSupportDirectory()).path}/spezado/');
+    final current = _plain('${(await _home()).path}/');
+    for (final (pid, program) in await _programs()) {
+      final path = _plain(program);
+      if (path.startsWith(all) && !path.startsWith(current)) Process.killPid(pid);
+    }
+    for (var i = 0; i < 40 && await versionAt(address) != null; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 250));
+    }
+  }
+
+  /// A path to compare: Windows writes it either way and does not tell capitals apart.
+  static String _plain(String path) => Platform.isWindows ? path.replaceAll('/', r'\').toLowerCase() : path;
+
+  /// The programs that run, each with its process and its whole path.
+  static Future<List<(int, String)>> _programs() async {
+    if (Platform.isLinux) {
+      final found = <(int, String)>[];
+      await for (final entry in Directory('/proc').list()) {
+        final pid = int.tryParse(entry.uri.pathSegments.lastWhere((segment) => segment.isNotEmpty));
+        if (pid == null) continue;
+        try {
+          found.add((pid, await Link('/proc/$pid/exe').target()));
+        } on FileSystemException {
+          // Somebody else's, or gone by now.
+        }
+      }
+      return found;
+    }
+    final ProcessResult listed;
+    if (Platform.isWindows) {
+      listed = await Process.run('powershell', [
+        '-NoProfile',
+        '-Command',
+        r'[Console]::OutputEncoding = [Text.Encoding]::UTF8; '
+            r'Get-Process spezado, spezado-tray -ErrorAction SilentlyContinue | '
+            r'ForEach-Object { [string]$_.Id + " " + $_.Path }',
+      ], stdoutEncoding: utf8);
+    } else {
+      listed = await Process.run('ps', ['-axo', 'pid=,comm='], stdoutEncoding: utf8);
+    }
+    return [
+      for (final line in const LineSplitter().convert(listed.stdout as String))
+        if (RegExp(r'^\s*(\d+)\s+(.+?)\s*$').firstMatch(line) case final match?) (int.parse(match[1]!), match[2]!),
+    ];
+  }
+
   /// A pairing code the app makes up and gives spezado when starting it.
   static String newPairingCode() {
     final random = Random.secure();
@@ -143,15 +206,35 @@ class Installer {
   }
 
   /// Whether spezado answers at `address`.
-  static Future<bool> answers(Uri address) async {
+  static Future<bool> answers(Uri address) async => await versionAt(address) != null;
+
+  /// The version of the spezado that answers at `address`; null when none does.
+  static Future<String?> versionAt(Uri address) async {
     try {
       final response = await http
           .get(address.replace(path: '/api/v1/openapi.json'))
           .timeout(const Duration(seconds: 2));
-      return response.statusCode == 200;
+      if (response.statusCode != 200) return null;
+      if (jsonDecode(utf8.decode(response.bodyBytes)) case {'info': {'version': final String version}}) return version;
+      return null;
     } on Exception {
-      return false;
+      return null;
     }
+  }
+
+  /// Whether version `a` comes before `b`; what is no version does not.
+  static bool isOlder(String a, String b) {
+    List<int>? numbers(String version) {
+      final match = RegExp(r'^(\d+)\.(\d+)\.(\d+)').firstMatch(version);
+      return match == null ? null : [for (var i = 1; i <= 3; i++) int.parse(match[i]!)];
+    }
+
+    final (left, right) = (numbers(a), numbers(b));
+    if (left == null || right == null) return false;
+    for (var i = 0; i < 3; i++) {
+      if (left[i] != right[i]) return left[i] < right[i];
+    }
+    return false;
   }
 }
 

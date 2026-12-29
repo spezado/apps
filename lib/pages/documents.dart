@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: MIT
-// Documents: a file read in – an e-invoice with its booking proposal, anything else filed to book by hand – and the
-// documents recorded, each with its original.
+// Documents: a file read in – an e-invoice, or a receipt by its text, with its booking proposal; anything else filed to
+// book by hand – and the
+// documents recorded, each with its original, found by the words in them.
 
 import 'package:kernoid_ui/ui.dart';
 
 import '../api/api.g.dart';
 import '../app/format.dart';
 import '../app/state.dart';
+import '../widgets/account_picker.dart';
 import '../widgets/common.dart';
 import '../widgets/files.dart';
 
@@ -23,10 +25,20 @@ class _DocumentsPageState extends State<DocumentsPage> {
   ReadDocument? _read;
   String _date = today();
   final _text = TextEditingController();
+  final _typed = TextEditingController();
+  String _search = '';
+
+  /// For a receipt read by its text: the accounts, and the one to book on.
+  List<AccountView> _accounts = const [];
+  String _account = '';
+
+  /// The contact of an e-invoice's other party: one there is, `new`, or none when empty.
+  String _contact = '';
 
   @override
   void dispose() {
     _text.dispose();
+    _typed.dispose();
     super.dispose();
   }
 
@@ -36,6 +48,7 @@ class _DocumentsPageState extends State<DocumentsPage> {
     if (file == null || !mounted) return;
     final state = AppScope.read(context);
     ReadDocument? read;
+    var accounts = const <AccountView>[];
     final ok = await act(context, () async {
       read = await state.api!.readDocument(
         books: state.books!,
@@ -44,11 +57,16 @@ class _DocumentsPageState extends State<DocumentsPage> {
         payment: _payment,
         file: file.bytes,
       );
+      if (read!.reading != null) accounts = await state.api!.accounts(books: state.books!, lang: state.lang);
     });
     if (!ok || !mounted) return;
     setState(() {
       _read = read;
-      _date = today();
+      // A receipt was paid the day it was written; when an invoice was, a person says.
+      _date = read!.reading == null ? today() : read!.document.date;
+      _accounts = accounts;
+      _account = read!.reading == null ? '' : read!.proposal?.postings.firstOrNull?.number ?? '';
+      _contact = read!.contacts.firstOrNull?.party ?? (read!.newContact == null ? '' : 'new');
       _text.text = read!.proposal?.text ?? read!.document.name ?? '';
     });
   }
@@ -58,7 +76,13 @@ class _DocumentsPageState extends State<DocumentsPage> {
     if (read == null) return;
     final state = AppScope.read(context);
     final t = context.t;
-    final body = Record(book: book, date: _date, text: _text.text.trim());
+    final body = Record(
+      book: book,
+      date: _date,
+      text: _text.text.trim(),
+      contact: read.newContact == null ? null : _contact,
+      account: book && read.reading != null ? _account : null,
+    );
     final ok = await act(
       context,
       () => state.api!.record(books: state.books!, pending: read.pending, body: body),
@@ -66,6 +90,14 @@ class _DocumentsPageState extends State<DocumentsPage> {
     );
     if (ok) setState(() => _read = null);
   }
+
+  /// What a contact was found by.
+  String _by(String by) => switch (by) {
+    'vat_id' => context.t.byVatId,
+    'tax_number' => context.t.byTaxNumber,
+    'bank_account' => context.t.byBankAccount,
+    _ => context.t.byName,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -106,9 +138,30 @@ class _DocumentsPageState extends State<DocumentsPage> {
               children: [
                 Text(read.document.number ?? read.document.name ?? read.document.id, style: headingStyle(context)),
                 if (read.notAnInvoice case final why?) Failure('${t.notAnInvoice}: $why'),
+                if (read.newContact case final fresh?)
+                  Choice(
+                    label: t.documentContact,
+                    value: _contact,
+                    options: {
+                      for (final found in read.contacts) found.party: '${found.name} (${_by(found.by)})',
+                      'new': '${fresh.name} – ${t.keepNewContact}',
+                      '': t.noContact,
+                    },
+                    onChanged: (value) => setState(() => _contact = value),
+                  ),
                 if (read.proposal case final proposal?) ...[
+                  if (read.reading case final reading?)
+                    Text(reading.vatRead ? t.checkReading : '${t.checkReading} ${t.vatNotRead}'),
                   DateField(label: t.date, value: _date, onChanged: (value) => _date = value),
                   KTextField(controller: _text, label: t.text),
+                  if (read.reading != null)
+                    AccountPicker(
+                      key: ValueKey(read.pending),
+                      accounts: _accounts,
+                      label: t.account,
+                      value: _account,
+                      onChanged: (value) => setState(() => _account = value),
+                    ),
                   Postings(proposal.postings),
                   ButtonRow([
                     KButton(label: t.fileAndBook, onPressed: () => _record(true), tone: KTone.primary),
@@ -126,10 +179,25 @@ class _DocumentsPageState extends State<DocumentsPage> {
           ),
         ],
         Heading(t.recorded),
+        FormColumn(
+          children: [
+            KTextField(
+              controller: _typed,
+              label: t.searchDocuments,
+              icon: KIcons.search,
+              onSubmitted: (value) => setState(() => _search = value.trim()),
+              onChanged: (value) {
+                if (value.isEmpty && _search.isNotEmpty) setState(() => _search = '');
+              },
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
         Loaded<List<DocumentView>>(
-          load: (api, books, state) => api.documents(books: books),
+          reload: [_search],
+          load: (api, books, state) => api.documents(books: books, search: _search.isEmpty ? null : _search),
           builder: (context, documents) => documents.isEmpty
-              ? Muted(t.noDocuments)
+              ? Muted(_search.isEmpty ? t.noDocuments : t.nothingFound)
               : ListCard(
                   child: Column(
                     children: [
@@ -138,7 +206,12 @@ class _DocumentsPageState extends State<DocumentsPage> {
                           leading: SizedBox(width: 92, child: Text(date(document.date, state.lang))),
                           title: Text(document.number ?? document.name ?? document.id),
                           subtitle: Text(
-                            '${document.format ?? document.mediaType}${document.booked ? '' : ' · ${t.notBooked}'}',
+                            [
+                              ?document.partyName,
+                              document.format ?? document.mediaType,
+                              if (!document.booked) t.notBooked,
+                              if (document.keepUntil case final day?) t.keepUntil(date(day, state.lang)),
+                            ].join(' · '),
                             style: TextStyle(color: context.k.muted),
                           ),
                           trailing: Row(

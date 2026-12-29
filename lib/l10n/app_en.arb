@@ -54,7 +54,7 @@
   "deliveryDate": "Date of delivery",
   "deviceName": "Name of this device",
   "direction": "Direction",
-  "documentHint": "An e-invoice (XRechnung, ZUGFeRD) comes with a booking proposal; a PDF or a photo is filed to book by hand.",
+  "documentHint": "An e-invoice (XRechnung, ZUGFeRD) comes with a booking proposal, and so does a receipt whose text can be read; anything else is filed to book by hand.",
   "documents": "Documents",
   "doubleEntry": "Double entry (balance sheet)",
   "draft": "Draft – not reviewed by tax advisers yet",
@@ -255,5 +255,55 @@
     }
   },
   "chooseDay": "Choose a day",
-  "pages": "Pages"
+  "pages": "Pages",
+  "updateTitle": "Update spezado",
+  "updateFound": "spezado {version} runs at {address}, which is too old for this app.",
+  "@updateFound": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "updateElsewhere": "Update spezado there to {version} or later, then try again.",
+  "@updateElsewhere": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateText": "Downloads spezado {version} from its release on GitHub, checks it, ends the earlier version and starts the new one.",
+  "@updateText": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateBooks": "Your books stay; spezado takes them over when it first starts and encrypts them. Books from before 0.4 are left beside them in the folder “before-0.4”, unencrypted: delete it once you have seen that your books are complete.",
+  "update": "Update",
+  "quitFirst": "A spezado that this app did not install still runs. Quit it – from its icon, or where you started it –, then try again.",
+  "checkReading": "Read from the text of the receipt – please check date, amounts and account.",
+  "vatNotRead": "The VAT could not be read; the proposal is without it.",
+  "documentContact": "Contact",
+  "noContact": "none",
+  "keepNewContact": "keep as a new contact",
+  "byVatId": "by VAT ID",
+  "byTaxNumber": "by tax number",
+  "byBankAccount": "by IBAN",
+  "byName": "by name",
+  "searchDocuments": "Find in documents",
+  "nothingFound": "Nothing found.",
+  "keepUntil": "keep until {day} at least",
+  "@keepUntil": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  }
 }

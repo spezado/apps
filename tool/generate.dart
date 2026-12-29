@@ -95,6 +95,15 @@ class Generator {
       if (rest.length != 1 || kind.length != 2) unsupported(where, schema);
       return type({...schema, 'type': rest.single}, where).orNull;
     }
+    if (kind == 'object' && schema['properties'] == null && schema['additionalProperties'] is Map) {
+      final item = type((schema['additionalProperties'] as Map).cast<String, Object?>(), '$where{}');
+      if (item.nullable) unsupported(where, schema);
+      return DartType(
+        'Map<String, ${item.name}>',
+        (json) => '($json as Map<String, Object?>).map((k, e) => MapEntry(k, ${item.read('e')}))',
+        (value) => item.write('e') == 'e' ? value : '$value.map((k, e) => MapEntry(k, ${item.write('e')}))',
+      );
+    }
     switch (kind) {
       case 'string':
         return DartType('String', (json) => '$json as String', (value) => value);
@@ -271,11 +280,10 @@ class Generator {
 
   static const reserved = {'in', 'is', 'new', 'class', 'default', 'switch', 'case', 'var', 'const', 'final', 'enum'};
 
-  /// A name of the API in Dart: `vat_scheme` → `vatScheme`.
+  /// A name of the API in Dart: `vat_scheme` → `vatScheme`, and `class`, which Dart keeps for itself, → `class_`.
   String field(String json) {
     final parts = json.split(RegExp(r'[_\-]'));
     final name = parts.first + parts.skip(1).map((p) => p.isEmpty ? '' : p[0].toUpperCase() + p.substring(1)).join();
-    if (reserved.contains(name)) unsupported('a reserved word', name);
-    return name;
+    return reserved.contains(name) ? '${name}_' : name;
   }
 }

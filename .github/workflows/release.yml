@@ -82,8 +82,9 @@ jobs:
             runner: macos
           - platform: windows-x86_64
             runner: windows-latest
+          # Not the newest Ubuntu: a program needs the C library it was built with, or a newer one.
           - platform: linux-x86_64
-            runner: ubuntu-latest
+            runner: ubuntu-24.04
           - platform: linux-arm64
             runner: ubuntu-24.04-arm
     runs-on: ${{ matrix.runner == 'macos' && fromJSON(needs.mac.outputs.runner) || matrix.runner }}

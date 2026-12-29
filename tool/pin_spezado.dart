@@ -2,7 +2,7 @@
 // Pins the spezado release the desktop app installs: its version and, per platform, the archive and its SHA-256 as
 // the release publishes them. The app checks every download against these, not against what the server says.
 //
-//   dart run tool/pin_spezado.dart 0.3.0
+//   dart run tool/pin_spezado.dart 0.4.2
 
 import 'dart:io';
 

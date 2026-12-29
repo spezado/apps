@@ -7,9 +7,86 @@
       "name": "MIT",
       "identifier": "MIT"
     },
-    "version": "0.3.0"
+    "version": "0.4.2"
   },
   "paths": {
+    "/api/v1/adapters/{country}": {
+      "get": {
+        "tags": [
+          "crate::filings"
+        ],
+        "summary": "The adapter that submits filings in a country, if one is set; never its token.",
+        "operationId": "adapter",
+        "parameters": [
+          {
+            "name": "country",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdapterView"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "crate::filings"
+        ],
+        "summary": "Sets the adapter that submits filings in a country: its address and the token spezado authenticates itself with.",
+        "operationId": "set_adapter",
+        "parameters": [
+          {
+            "name": "country",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetAdapter"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdapterView"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/books": {
       "get": {
         "tags": [],
@@ -102,6 +179,147 @@
                   "items": {
                     "$ref": "#/components/schemas/AccountView"
                   }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/books/{books}/assets": {
+      "get": {
+        "tags": [
+          "crate::assets"
+        ],
+        "summary": "The fixed assets of the owner, with their book values at a day.",
+        "operationId": "assets",
+        "parameters": [
+          {
+            "name": "books",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "at",
+            "in": "query",
+            "description": "`YYYY-MM-DD`; default: today.",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AssetView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "crate::assets"
+        ],
+        "summary": "Registers a fixed asset.",
+        "operationId": "register",
+        "parameters": [
+          {
+            "name": "books",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewAsset"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Saved"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/books/{books}/assets/{asset}/disposal": {
+      "post": {
+        "tags": [
+          "crate::assets"
+        ],
+        "summary": "Records that a fixed asset left the business and books its book value out.",
+        "operationId": "dispose",
+        "parameters": [
+          {
+            "name": "books",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "asset",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssetDisposal"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {},
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             }
@@ -585,6 +803,149 @@
         }
       }
     },
+    "/api/v1/books/{books}/contacts": {
+      "get": {
+        "tags": [
+          "crate::invoices"
+        ],
+        "summary": "The customers and suppliers of the owner, by name.",
+        "operationId": "contacts",
+        "parameters": [
+          {
+            "name": "books",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Contact"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "crate::invoices"
+        ],
+        "summary": "Keeps a customer or supplier – new without an identity, else replacing the one with it – with its contact persons\nand its relation to the owner.",
+        "operationId": "save_contact",
+        "parameters": [
+          {
+            "name": "books",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Contact"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Saved"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/books/{books}/contributions": {
+      "get": {
+        "tags": [
+          "crate::payroll"
+        ],
+        "summary": "The Beitragsnachweis of the owner to one insurer: the contributions by the groups of the record, in euros.",
+        "operationId": "contributions",
+        "parameters": [
+          {
+            "name": "books",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "insurer",
+            "in": "query",
+            "description": "The company number of the insurer.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "description": "The first day, `YYYY-MM-DD`.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "description": "The last day, `YYYY-MM-DD`.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "propertyNames": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/books/{books}/customers": {
       "get": {
         "tags": [
@@ -738,6 +1099,55 @@
         }
       }
     },
+    "/api/v1/books/{books}/depreciation": {
+      "post": {
+        "tags": [
+          "crate::assets"
+        ],
+        "summary": "Books the owner's depreciation of a calendar year, once; answers whether there was anything to book.",
+        "operationId": "depreciate",
+        "parameters": [
+          {
+            "name": "books",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DepreciationYear"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/books/{books}/documents": {
       "get": {
         "tags": [
@@ -752,6 +1162,18 @@
             "required": true,
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "description": "Only those holding these words – in the text of a receipt, the number, the file name or the other party's name.\n`\"two words\"` as a phrase, `-word` without it, `one OR other`.",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
             }
           }
         ],
@@ -774,7 +1196,7 @@
         "tags": [
           "crate::records"
         ],
-        "summary": "Reads a file – an e-invoice (XRechnung, ZUGFeRD), a PDF, a photo – as a document, with a proposal for an e-invoice.\nNothing is recorded until it is named in `documents/pending/{pending}` within the hour.",
+        "summary": "Reads a file – an e-invoice (XRechnung, ZUGFeRD), a PDF, a photo – as a document, with a booking proposal: for an\ne-invoice from its data, else from its text, read by OCR if need be – to be checked.\nNothing is recorded until it is named in `documents/pending/{pending}` within the hour.",
         "operationId": "read_document",
         "parameters": [
           {
@@ -925,6 +1347,55 @@
         }
       }
     },
+    "/api/v1/books/{books}/documents/{document}/contact": {
+      "post": {
+        "tags": [
+          "crate::records"
+        ],
+        "summary": "Names the contact the other party of a recorded invoice is, or none – a correction of the document; its original\nstays.",
+        "operationId": "document_contact",
+        "parameters": [
+          {
+            "name": "books",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "document",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DocumentContact"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {},
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/books/{books}/documents/{document}/original": {
       "get": {
         "tags": [
@@ -957,6 +1428,358 @@
             }
           },
           "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/books/{books}/employments": {
+      "get": {
+        "tags": [
+          "crate::payroll"
+        ],
+        "summary": "The employments of the owner as described today.",
+        "operationId": "employments",
+        "parameters": [
+          {
+            "name": "books",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/EmploymentView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "crate::payroll"
+        ],
+        "summary": "Adds an employment under German law; the employee is described as a person by name. Returns its identity.",
+        "operationId": "add_employment",
+        "parameters": [
+          {
+            "name": "books",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewEmployment"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/books/{books}/employments/{employment}/certificate": {
+      "get": {
+        "tags": [
+          "crate::payroll"
+        ],
+        "summary": "The Lohnsteuerbescheinigung of an employment for a year: its numbered lines in euros (names `de-lstb/<line>`);\nempty for wages taxed at a flat rate or a year without payslips.",
+        "operationId": "certificate",
+        "parameters": [
+          {
+            "name": "books",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "employment",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "year",
+            "in": "query",
+            "description": "The calendar year.",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "propertyNames": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/books/{books}/filings": {
+      "get": {
+        "tags": [
+          "crate::filings"
+        ],
+        "summary": "The filings of the books, in the order they were prepared.",
+        "operationId": "filings",
+        "parameters": [
+          {
+            "name": "books",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "description": "`de` or `en`; German when none.",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FilingView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "crate::filings"
+        ],
+        "summary": "Prepares the filing of a report for a period from the books as they are – the same filing again if one with\nthat content waits to be submitted, a correction if one was submitted.",
+        "operationId": "prepare",
+        "parameters": [
+          {
+            "name": "books",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "description": "`de` or `en`; German when none.",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PrepareFiling"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FilingView"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/books/{books}/filings/{filing}/refresh": {
+      "post": {
+        "tags": [
+          "crate::filings"
+        ],
+        "summary": "Asks the adapter where a submitted filing stands and records an answer.",
+        "operationId": "refresh",
+        "parameters": [
+          {
+            "name": "books",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "filing",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubmissionView"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/books/{books}/filings/{filing}/submit": {
+      "post": {
+        "tags": [
+          "crate::filings"
+        ],
+        "summary": "Submits a prepared filing through the adapter of its country. A test submission is not processed by the\nauthority and changes nothing in the books.",
+        "operationId": "submit",
+        "parameters": [
+          {
+            "name": "books",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "filing",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Submit"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubmissionView"
+                }
+              }
+            }
+          },
+          "422": {
             "content": {
               "application/json": {
                 "schema": {
@@ -1007,6 +1830,131 @@
           "200": {
             "content": {
               "application/zip": {}
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/books/{books}/income-tax": {
+      "get": {
+        "tags": [],
+        "summary": "What the owner stated for income tax of a year beside the books (shown in the report de-est).",
+        "operationId": "income_tax",
+        "parameters": [
+          {
+            "name": "books",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "year",
+            "in": "query",
+            "description": "The calendar year.",
+            "required": false,
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "int32",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "description": "The language of names: `de` or `en`.",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IncomeTaxFacts"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [],
+        "summary": "Stores what the owner states for income tax of a year – on this device, not in the books' events.",
+        "operationId": "change_income_tax",
+        "parameters": [
+          {
+            "name": "books",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "year",
+            "in": "query",
+            "description": "The calendar year.",
+            "required": false,
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "int32",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "description": "The language of names: `de` or `en`.",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IncomeTaxFacts"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IncomeTaxFacts"
+                }
+              }
             }
           },
           "422": {
@@ -1246,6 +2194,63 @@
         }
       }
     },
+    "/api/v1/books/{books}/obligations": {
+      "get": {
+        "tags": [],
+        "summary": "What the owner has to file or pay for a calendar year, by the day it is due.",
+        "operationId": "obligations",
+        "parameters": [
+          {
+            "name": "books",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "year",
+            "in": "query",
+            "description": "The calendar year.",
+            "required": false,
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "int32",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "description": "The language of names: `de` or `en`.",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Obligation"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/books/{books}/opening": {
       "get": {
         "tags": [],
@@ -1394,10 +2399,507 @@
         }
       }
     },
+    "/api/v1/books/{books}/partners": {
+      "get": {
+        "tags": [
+          "crate::payroll"
+        ],
+        "summary": "The partners of the owner, a partnership, and whether their capital accounts are opened.",
+        "operationId": "partners",
+        "parameters": [
+          {
+            "name": "books",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Partner"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/books/{books}/partners/{partner}/capital-accounts": {
+      "post": {
+        "tags": [
+          "crate::payroll"
+        ],
+        "summary": "Opens the capital accounts of a partner for the Kapitalkontenentwicklung of the E-Bilanz; returns their identities.",
+        "operationId": "partner_accounts",
+        "parameters": [
+          {
+            "name": "books",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "partner",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PartnerAccounts"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/books/{books}/payslips": {
+      "get": {
+        "tags": [
+          "crate::payroll"
+        ],
+        "summary": "The payslips that apply for periods ending in a calendar year – corrections in place of what they replace.",
+        "operationId": "payslips",
+        "parameters": [
+          {
+            "name": "books",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "year",
+            "in": "query",
+            "description": "The calendar year; default this one.",
+            "required": false,
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "int32",
+              "minimum": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PayslipView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "crate::payroll"
+        ],
+        "summary": "Computes the payslip of an employment for a month; with `record` records it and books it.",
+        "operationId": "payslip",
+        "parameters": [
+          {
+            "name": "books",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PayslipRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayslipView"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/books/{books}/people": {
+      "get": {
+        "tags": [
+          "crate::server"
+        ],
+        "summary": "Who may do what in the books, on a server.",
+        "operationId": "people",
+        "parameters": [
+          {
+            "name": "books",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PersonView"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "crate::server"
+        ],
+        "summary": "Lets someone who has signed in at the server into the books, or changes what they may do there.",
+        "operationId": "let_in",
+        "parameters": [
+          {
+            "name": "books",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LetIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {},
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/books/{books}/people/{account}": {
+      "delete": {
+        "tags": [
+          "crate::server"
+        ],
+        "summary": "Takes someone out of the books.",
+        "operationId": "take_out",
+        "parameters": [
+          {
+            "name": "books",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "account",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {},
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/books/{books}/profit-tax": {
+      "get": {
+        "tags": [],
+        "summary": "What the owner stated for the taxes on profit of a year beside the books (shown in de-kst, de-gewst, de-est).",
+        "operationId": "profit_tax",
+        "parameters": [
+          {
+            "name": "books",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "year",
+            "in": "query",
+            "description": "The calendar year.",
+            "required": false,
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "int32",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "description": "The language of names: `de` or `en`.",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfitTaxFacts"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [],
+        "summary": "Stores what the owner states for the taxes on profit of a year – on this device, not in the books' events.",
+        "operationId": "change_profit_tax",
+        "parameters": [
+          {
+            "name": "books",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "year",
+            "in": "query",
+            "description": "The calendar year.",
+            "required": false,
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "int32",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "description": "The language of names: `de` or `en`.",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfitTaxFacts"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfitTaxFacts"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/books/{books}/reopenings": {
+      "post": {
+        "tags": [],
+        "summary": "Reopens the latest closing of the owner of the books: the period it closed is open again; nothing is deleted.",
+        "operationId": "reopen",
+        "parameters": [
+          {
+            "name": "books",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Reopen"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Written"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/books/{books}/reports": {
       "get": {
         "tags": [],
-        "summary": "The reports of a year: the advance VAT returns with their deadlines, the annual ones.",
+        "summary": "The reports of a year: the advance VAT returns and the recapitulative statements with something in them, with their\ndeadlines; the annual ones.",
         "operationId": "reports",
         "parameters": [
           {
@@ -1913,6 +3415,79 @@
         }
       }
     },
+    "/api/v1/books/{books}/trade-tax": {
+      "get": {
+        "tags": [],
+        "summary": "The trade tax multiplier of the owner's municipality today.",
+        "operationId": "trade_tax",
+        "parameters": [
+          {
+            "name": "books",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TradeTax"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [],
+        "summary": "Changes the trade tax multiplier from a date on; everything else stays as configured.",
+        "operationId": "change_trade_tax",
+        "parameters": [
+          {
+            "name": "books",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TradeTax"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TradeTax"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/devices": {
       "get": {
         "tags": [],
@@ -2047,6 +3622,35 @@
         }
       }
     },
+    "/api/v1/session": {
+      "get": {
+        "tags": [
+          "crate::server"
+        ],
+        "summary": "Whether people sign in here, and who has: the first a web app asks.",
+        "operationId": "session",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Session"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/sync/join": {
       "post": {
         "tags": [
@@ -2169,6 +3773,33 @@
               "null"
             ],
             "description": "Its national number."
+          },
+          "tax": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The tax code postings on it carry, where it has one – an automatic account of DATEV."
+          }
+        }
+      },
+      "AdapterView": {
+        "type": "object",
+        "description": "The adapter of a country.",
+        "required": [
+          "country"
+        ],
+        "properties": {
+          "country": {
+            "type": "string",
+            "description": "The country, ISO 3166-1 alpha-2."
+          },
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Its address, if one is set."
           }
         }
       },
@@ -2187,6 +3818,85 @@
           "value": {
             "type": "string",
             "description": "The amount with a decimal point, as many places as the currency has: `\"-12.40\"`."
+          }
+        }
+      },
+      "AssetDisposal": {
+        "type": "object",
+        "description": "A fixed asset leaving the business.",
+        "required": [
+          "date"
+        ],
+        "properties": {
+          "date": {
+            "type": "string",
+            "description": "`YYYY-MM-DD`."
+          },
+          "proceeds": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "What it was sold for, without VAT, with a decimal point; absent when not sold."
+          }
+        }
+      },
+      "AssetView": {
+        "type": "object",
+        "description": "A fixed asset as the register shows it.",
+        "required": [
+          "id",
+          "name",
+          "account",
+          "acquired",
+          "cost",
+          "method",
+          "book_value"
+        ],
+        "properties": {
+          "account": {
+            "type": "string",
+            "description": "The account it is kept on: its national number."
+          },
+          "acquired": {
+            "type": "string",
+            "description": "`YYYY-MM-DD`."
+          },
+          "book_value": {
+            "$ref": "#/components/schemas/Amount",
+            "description": "The book value at the day asked for."
+          },
+          "cost": {
+            "$ref": "#/components/schemas/Amount",
+            "description": "Its cost, without deductible VAT."
+          },
+          "disposed": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "`YYYY-MM-DD`: the day it left, if it did."
+          },
+          "id": {
+            "type": "string",
+            "description": "Its identity."
+          },
+          "method": {
+            "type": "string",
+            "description": "`straight_line`, `immediate`, `pool` or `none`."
+          },
+          "months": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "The useful life in months, on a straight line.",
+            "minimum": 0
+          },
+          "name": {
+            "type": "string",
+            "description": "What it is."
           }
         }
       },
@@ -2327,6 +4037,13 @@
               "null"
             ],
             "description": "The owner's name."
+          },
+          "rights": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "On a server, what the person signed in may do there: `read`, `write` or `manage`."
           }
         }
       },
@@ -2340,6 +4057,152 @@
           "to": {
             "type": "string",
             "description": "The last day closed, `YYYY-MM-DD`."
+          }
+        }
+      },
+      "Contact": {
+        "type": "object",
+        "description": "A customer or a supplier of the owner, or both.",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "bic": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The BIC."
+          },
+          "city": {
+            "type": "string",
+            "description": "The city."
+          },
+          "country": {
+            "type": "string",
+            "description": "The country, ISO 3166-1 alpha-2."
+          },
+          "customer": {
+            "type": "boolean",
+            "description": "The owner supplies it."
+          },
+          "email": {
+            "type": "string",
+            "description": "The e-mail address."
+          },
+          "iban": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The bank account, an IBAN."
+          },
+          "id": {
+            "type": "string",
+            "description": "Its identity; empty for a new one."
+          },
+          "name": {
+            "type": "string",
+            "description": "The name."
+          },
+          "number": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The owner's number for it; a new one gets the next free one when left out."
+          },
+          "persons": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ContactPerson"
+            },
+            "description": "Whom to contact there."
+          },
+          "phone": {
+            "type": "string",
+            "description": "The telephone number."
+          },
+          "postcode": {
+            "type": "string",
+            "description": "The postcode."
+          },
+          "reference": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "What it asks to be named on invoices – a Leitweg-ID."
+          },
+          "street": {
+            "type": "string",
+            "description": "Street and number."
+          },
+          "supplier": {
+            "type": "boolean",
+            "description": "It supplies the owner."
+          },
+          "tax_number": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Another tax number."
+          },
+          "vat_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The VAT identification number."
+          }
+        }
+      },
+      "ContactPerson": {
+        "type": "object",
+        "description": "Whom to contact at a customer or a supplier.",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "The e-mail address."
+          },
+          "id": {
+            "type": "string",
+            "description": "Their identity; empty for a new one."
+          },
+          "name": {
+            "type": "string",
+            "description": "The name."
+          },
+          "phone": {
+            "type": "string",
+            "description": "The telephone number."
+          }
+        }
+      },
+      "ContactSuggestion": {
+        "type": "object",
+        "description": "A contact the other party of a document may be.",
+        "required": [
+          "party",
+          "name",
+          "by"
+        ],
+        "properties": {
+          "by": {
+            "type": "string",
+            "description": "What matched: `vat_id`, `tax_number`, `bank_account` or `name`."
+          },
+          "name": {
+            "type": "string",
+            "description": "Its name."
+          },
+          "party": {
+            "type": "string",
+            "description": "The contact's identity."
           }
         }
       },
@@ -2423,6 +4286,21 @@
           }
         }
       },
+      "DepreciationYear": {
+        "type": "object",
+        "description": "The year whose depreciation to book.",
+        "required": [
+          "year"
+        ],
+        "properties": {
+          "year": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The calendar year.",
+            "minimum": 0
+          }
+        }
+      },
       "Device": {
         "type": "object",
         "description": "A device paired with the API.",
@@ -2446,6 +4324,19 @@
           }
         }
       },
+      "DocumentContact": {
+        "type": "object",
+        "description": "The contact the other party of an invoice is.",
+        "properties": {
+          "contact": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "A contact's identity; null for none."
+          }
+        }
+      },
       "DocumentView": {
         "type": "object",
         "description": "A document recorded, or read and waiting to be recorded.",
@@ -2461,6 +4352,13 @@
           "booked": {
             "type": "boolean",
             "description": "Whether a booking rests on it."
+          },
+          "contact": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The identity of the contact the other party is, once known."
           },
           "date": {
             "type": "string",
@@ -2488,6 +4386,13 @@
             "type": "string",
             "description": "Its identity."
           },
+          "keep_until": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The last day the law wants it kept, at least, `YYYY-MM-DD`."
+          },
           "kind": {
             "type": "string",
             "description": "`invoice`, `credit_note`, `receipt`, `bank_statement` …"
@@ -2510,11 +4415,90 @@
             ],
             "description": "Its number, e.g. the invoice number."
           },
+          "party_name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "For an invoice: the other party as the invoice names it – the buyer of one an owner wrote, else the seller."
+          },
           "size": {
             "type": "integer",
             "format": "int64",
             "description": "The size of its original in bytes.",
             "minimum": 0
+          }
+        }
+      },
+      "EmploymentView": {
+        "type": "object",
+        "description": "An employment as a list shows it (librotenado spec part 0013).",
+        "required": [
+          "id",
+          "employee",
+          "name",
+          "start"
+        ],
+        "properties": {
+          "class": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "The tax class; none with the flat tax.",
+            "minimum": 0
+          },
+          "contribution_group": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The key of the contribution groups."
+          },
+          "employee": {
+            "type": "string",
+            "description": "The employee, a person of the books."
+          },
+          "end": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The last day, if it ends."
+          },
+          "id": {
+            "type": "string",
+            "description": "Its identity."
+          },
+          "insurer": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The company number of the health insurer."
+          },
+          "name": {
+            "type": "string",
+            "description": "The employee's name."
+          },
+          "number": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The employer's number for the employee."
+          },
+          "person_group": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The key of the group of persons."
+          },
+          "start": {
+            "type": "string",
+            "description": "The first day, `YYYY-MM-DD`."
           }
         }
       },
@@ -2591,6 +4575,86 @@
           "name": {
             "type": "string",
             "description": "Its name."
+          },
+          "reconciliation": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Field"
+            },
+            "description": "For a balance sheet: how the tax balance sheet differs per position (Überleitungsrechnung)."
+          },
+          "terms": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Terms"
+            },
+            "description": "For a balance sheet: the remaining terms of the positions (§ 268 Abs. 4 and 5 HGB)."
+          }
+        }
+      },
+      "FilingView": {
+        "type": "object",
+        "description": "A filing of the books and where it stands.",
+        "required": [
+          "id",
+          "kind",
+          "report",
+          "from",
+          "to",
+          "state",
+          "outdated",
+          "documents",
+          "fields"
+        ],
+        "properties": {
+          "corrects": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The filing it corrects."
+          },
+          "documents": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The documents of what the authority returned."
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Field"
+            },
+            "description": "Its fields with an amount."
+          },
+          "from": {
+            "type": "string",
+            "description": "The first day of its period."
+          },
+          "id": {
+            "type": "string",
+            "description": "Its identity."
+          },
+          "kind": {
+            "type": "string",
+            "description": "What it is: `vat_return`, `cash_basis_statement`, `annual_accounts`, `recapitulative_statement`."
+          },
+          "outdated": {
+            "type": "boolean",
+            "description": "The books changed since it was prepared so that its content would differ now."
+          },
+          "report": {
+            "type": "string",
+            "description": "The report it carries: `de-ustva`."
+          },
+          "state": {
+            "type": "string",
+            "description": "`prepared`, `submitted`, `accepted` or `rejected`."
+          },
+          "to": {
+            "type": "string",
+            "description": "The last day of its period."
           }
         }
       },
@@ -2624,6 +4688,100 @@
           "shown_before": {
             "type": "integer",
             "description": "Entries an earlier statement showed already.",
+            "minimum": 0
+          }
+        }
+      },
+      "IncomeTaxFacts": {
+        "type": "object",
+        "description": "What a person states for income tax of a year beside the books.",
+        "properties": {
+          "capital_income": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Capital income not taxed at source (§ 32d EStG)."
+          },
+          "child_allowances": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The allowances for children in tenths: 10 a child in full, 5 half of one.",
+            "minimum": 0
+          },
+          "child_benefit": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The child benefit received for the year."
+          },
+          "church_rate": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "The rate of church tax in percent, 8 or 9; none without.",
+            "minimum": 0
+          },
+          "deductions": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Special expenses, extraordinary burdens, allowances."
+          },
+          "extraordinary": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Extraordinary income taxed by the fifth (§ 34 EStG)."
+          },
+          "joint": {
+            "type": "boolean",
+            "description": "Assessed jointly with a spouse (splitting)."
+          },
+          "losses": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Losses carried forward, not yet used."
+          },
+          "other_income": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Other positive income, with a decimal point."
+          },
+          "partnership_income": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Shares of profits of partnerships, and their trade tax base amounts and trade tax (§ 35 Abs. 2 EStG)."
+          },
+          "partnership_trade_base": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The share of the trade tax base amounts of those partnerships."
+          },
+          "partnership_trade_tax": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The share of their trade tax."
+          },
+          "single_parent_children": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Children of a single parent (§ 24b EStG); 0 for none.",
             "minimum": 0
           }
         }
@@ -2786,6 +4944,13 @@
             "$ref": "#/components/schemas/Amount",
             "description": "What moved: the sum of its debits."
           },
+          "by": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "On a server, the name of the person who recorded it."
+          },
           "date": {
             "type": "string",
             "description": "Its date."
@@ -2828,6 +4993,24 @@
           }
         }
       },
+      "LetIn": {
+        "type": "object",
+        "description": "Letting a person into books.",
+        "required": [
+          "person",
+          "rights"
+        ],
+        "properties": {
+          "person": {
+            "type": "string",
+            "description": "Their address or account; they have signed in before."
+          },
+          "rights": {
+            "type": "string",
+            "description": "`read`, `write` or `manage`."
+          }
+        }
+      },
       "Line": {
         "type": "object",
         "description": "A line of a booking to write.",
@@ -2862,6 +5045,13 @@
           "lines"
         ],
         "properties": {
+          "basis": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "`commercial` or `tax` for a booking that counts in that balance sheet only – where the tax balance sheet\ndeparts from the commercial one; absent for both."
+          },
           "date": {
             "type": "string",
             "description": "`YYYY-MM-DD`."
@@ -2876,6 +5066,196 @@
           "text": {
             "type": "string",
             "description": "What it is about."
+          }
+        }
+      },
+      "NewAsset": {
+        "type": "object",
+        "description": "A fixed asset to register.",
+        "required": [
+          "name",
+          "account",
+          "acquired",
+          "cost",
+          "method"
+        ],
+        "properties": {
+          "account": {
+            "type": "string",
+            "description": "The account of fixed assets: its national number or identity."
+          },
+          "acquired": {
+            "type": "string",
+            "description": "`YYYY-MM-DD`."
+          },
+          "cost": {
+            "type": "string",
+            "description": "Its cost without deductible VAT, with a decimal point."
+          },
+          "method": {
+            "type": "string",
+            "description": "`straight_line`, `immediate`, `pool` or `none`."
+          },
+          "months": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "The useful life in months, for `straight_line`.",
+            "minimum": 0
+          },
+          "name": {
+            "type": "string",
+            "description": "What it is."
+          }
+        }
+      },
+      "NewEmployment": {
+        "type": "object",
+        "description": "A new employment under German law; the employee is described as a person by name.",
+        "required": [
+          "name",
+          "start",
+          "insurer"
+        ],
+        "properties": {
+          "active_pension": {
+            "type": "boolean",
+            "description": "Work after the standard retirement age with pension contributions of the employer (Aktivrente)."
+          },
+          "additional_rate": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The insurer's additional rate in percent, e.g. `\"2.9\"`."
+          },
+          "born": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The employee's day of birth."
+          },
+          "care_children": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The children under 25 the care insurance counts.",
+            "minimum": 0
+          },
+          "childless": {
+            "type": "boolean",
+            "description": "The employee pays the care surcharge for having no children."
+          },
+          "children": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The number of child allowances, e.g. `\"1.5\"`."
+          },
+          "church": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The religious community that levies church tax: `ev`, `rk`, …"
+          },
+          "class": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "The tax class, 1 to 6; none with `flat`.",
+            "minimum": 0
+          },
+          "contribution_group": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The key of the contribution groups; default `1111`."
+          },
+          "end": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The last day, if it ends."
+          },
+          "flat": {
+            "type": "boolean",
+            "description": "Taxed at the flat rate of 2 % (minor employment)."
+          },
+          "household": {
+            "type": "boolean",
+            "description": "A minor employment in a private household."
+          },
+          "insurer": {
+            "type": "string",
+            "description": "The company number of the health insurer – for a minor employment the Minijob-Zentrale."
+          },
+          "name": {
+            "type": "string",
+            "description": "The employee's name."
+          },
+          "number": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The employer's number for the employee."
+          },
+          "pension_start_monthly": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "For pensions paid: the pension of the first whole month."
+          },
+          "pension_start_year": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "For pensions paid: the year they began.",
+            "minimum": 0
+          },
+          "person_group": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The key of the group of persons; default `101`."
+          },
+          "saxony": {
+            "type": "boolean",
+            "description": "The employee works in Saxony."
+          },
+          "short_term": {
+            "type": "boolean",
+            "description": "Taxed at the flat rate of 25 % (short-term employment, person group 110)."
+          },
+          "start": {
+            "type": "string",
+            "description": "The first day, `YYYY-MM-DD`."
+          },
+          "u1": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The rate of the levy U1 in percent."
+          },
+          "u2": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The rate of the levy U2 in percent."
           }
         }
       },
@@ -2943,6 +5323,41 @@
           "number": {
             "type": "string",
             "description": "`RE-2026-004`."
+          }
+        }
+      },
+      "Obligation": {
+        "type": "object",
+        "description": "Something to file or to pay, for a period, by a day.",
+        "required": [
+          "id",
+          "name",
+          "from",
+          "to"
+        ],
+        "properties": {
+          "due": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The day it is due; none where the law sets none."
+          },
+          "from": {
+            "type": "string",
+            "description": "The first day of its period, `YYYY-MM-DD`."
+          },
+          "id": {
+            "type": "string",
+            "description": "The report or what it is: `de-ustva`, `de-zm`, `de-lsta`, `de-bn`, `de-lstb`, an annual report."
+          },
+          "name": {
+            "type": "string",
+            "description": "Its name."
+          },
+          "to": {
+            "type": "string",
+            "description": "The last day of its period."
           }
         }
       },
@@ -3223,6 +5638,205 @@
           }
         }
       },
+      "Partner": {
+        "type": "object",
+        "description": "A partner of the owner: a person with the role `partner` in it.",
+        "required": [
+          "id",
+          "name",
+          "accounts"
+        ],
+        "properties": {
+          "accounts": {
+            "type": "boolean",
+            "description": "Whether capital accounts are opened for them."
+          },
+          "id": {
+            "type": "string",
+            "description": "The person."
+          },
+          "name": {
+            "type": "string",
+            "description": "Their name."
+          }
+        }
+      },
+      "PartnerAccounts": {
+        "type": "object",
+        "description": "How a partner is liable: `unlimited` or `limited`.",
+        "required": [
+          "liability"
+        ],
+        "properties": {
+          "liability": {
+            "type": "string",
+            "description": "`unlimited` (Vollhafter) or `limited` (Teilhafter)."
+          }
+        }
+      },
+      "PayItem": {
+        "type": "object",
+        "description": "A part of the wages.",
+        "required": [
+          "kind",
+          "name",
+          "amount"
+        ],
+        "properties": {
+          "amount": {
+            "type": "string",
+            "description": "Its amount in euros, with a decimal point."
+          },
+          "kind": {
+            "type": "string",
+            "description": "`wage`, `one_off`, `compensation`, `in_kind`, `tax_free` or `deduction`."
+          },
+          "name": {
+            "type": "string",
+            "description": "Its name on the payslip."
+          }
+        }
+      },
+      "PayslipRequest": {
+        "type": "object",
+        "description": "The payslip of an employment for a month, to compute or to record.",
+        "required": [
+          "employment",
+          "month",
+          "items"
+        ],
+        "properties": {
+          "corrects": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The payslip this one corrects (Rückrechnung): its employment and month are taken; `employment` and `month`\nare then ignored."
+          },
+          "employment": {
+            "type": "string",
+            "description": "The employment."
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PayItem"
+            },
+            "description": "What the wages are made of."
+          },
+          "month": {
+            "type": "string",
+            "description": "The month, `YYYY-MM`."
+          },
+          "paid": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "For a correction, the day the difference is paid, `YYYY-MM-DD`; default today."
+          },
+          "record": {
+            "type": "boolean",
+            "description": "Records the payslip and books it; otherwise it is only computed."
+          }
+        }
+      },
+      "PayslipView": {
+        "type": "object",
+        "description": "A payslip with its figures.",
+        "required": [
+          "id",
+          "employment",
+          "from",
+          "to",
+          "paid",
+          "items",
+          "figures",
+          "recorded"
+        ],
+        "properties": {
+          "employment": {
+            "type": "string",
+            "description": "The employment."
+          },
+          "figures": {
+            "type": "object",
+            "description": "The figures by name (librotenado spec part 0013), in euros.",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "propertyNames": {
+              "type": "string"
+            }
+          },
+          "from": {
+            "type": "string",
+            "description": "The first day of its period."
+          },
+          "id": {
+            "type": "string",
+            "description": "Its identity."
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PayItem"
+            },
+            "description": "What the wages are made of."
+          },
+          "paid": {
+            "type": "string",
+            "description": "The day paid."
+          },
+          "recorded": {
+            "type": "boolean",
+            "description": "Whether it was recorded and booked."
+          },
+          "replaces": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The payslip it corrects, if it is a correction."
+          },
+          "to": {
+            "type": "string",
+            "description": "The last day."
+          }
+        }
+      },
+      "PersonView": {
+        "type": "object",
+        "description": "A person who has signed in at the server.",
+        "required": [
+          "account",
+          "name"
+        ],
+        "properties": {
+          "account": {
+            "type": "string",
+            "description": "The identity of their account."
+          },
+          "address": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Their address, if the provider has checked it."
+          },
+          "name": {
+            "type": "string",
+            "description": "Their name."
+          },
+          "rights": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "What they may do in the books asked about: `read`, `write` or `manage`."
+          }
+        }
+      },
       "PostingView": {
         "type": "object",
         "description": "A line of a booking.",
@@ -3260,6 +5874,29 @@
           }
         }
       },
+      "PrepareFiling": {
+        "type": "object",
+        "description": "Preparing the filing of a report.",
+        "required": [
+          "report",
+          "from",
+          "to"
+        ],
+        "properties": {
+          "from": {
+            "type": "string",
+            "description": "The first day of the period, `YYYY-MM-DD`."
+          },
+          "report": {
+            "type": "string",
+            "description": "The report: `de-ustva`, `de-zm`, `de-euer`."
+          },
+          "to": {
+            "type": "string",
+            "description": "The last day of the period, `YYYY-MM-DD`."
+          }
+        }
+      },
       "Problem": {
         "type": "object",
         "description": "An error: what was refused or went wrong.",
@@ -3273,17 +5910,137 @@
           }
         }
       },
+      "ProfitTaxFacts": {
+        "type": "object",
+        "description": "What the books do not hold of the taxes on profit of a year (librotenado spec part 0012).",
+        "properties": {
+          "ebitda_carryforward": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "EBITDA carried forward."
+          },
+          "group": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The part in a tax group: `member` or `parent`; none outside one."
+          },
+          "group_compensation": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "For a member: the compensation paid to outside shareholders."
+          },
+          "group_income": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "For a parent: the income attributed from the members."
+          },
+          "group_trade_income": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "For a parent: their trade income."
+          },
+          "hidden_contributions": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Hidden contributions booked as income."
+          },
+          "hidden_distributions": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Hidden profit distributions (§ 8 Abs. 3 KStG)."
+          },
+          "holding": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The share held in corporations: `at_least_15`, `10_to_15`, `below_10`."
+          },
+          "income_losses": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Losses carried forward for corporation or income tax, in euros."
+          },
+          "interest_carryforward": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Interest carried forward by the interest barrier."
+          },
+          "interest_exception": {
+            "type": "boolean",
+            "description": "An exception of the interest barrier applies (§ 4h Abs. 2 EStG)."
+          },
+          "land_reduction": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The reduction for land (§ 9 Nr. 1 GewStG)."
+          },
+          "trade_losses": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Trade losses carried forward."
+          },
+          "turnover_and_wages": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Turnover and wages of the year, for the cap of donations; none if not stated."
+          }
+        }
+      },
       "ReadDocument": {
         "type": "object",
-        "description": "A file read as a document: waiting to be recorded, with a proposal if it is an e-invoice.",
+        "description": "A file read as a document: waiting to be recorded, with a booking proposal if one could be made.",
         "required": [
           "pending",
-          "document"
+          "document",
+          "contacts"
         ],
         "properties": {
+          "contacts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ContactSuggestion"
+            },
+            "description": "The contacts the other party of an e-invoice may be, the most certain first; the first is named already."
+          },
           "document": {
             "$ref": "#/components/schemas/DocumentView",
             "description": "The document."
+          },
+          "new_contact": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Contact",
+                "description": "The other party as a new contact, kept when `contact` is `new` on recording."
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "not_an_invoice": {
             "type": [
@@ -3300,12 +6057,54 @@
             "oneOf": [
               {
                 "$ref": "#/components/schemas/BookingView",
-                "description": "The booking proposed from an e-invoice."
+                "description": "The booking proposed."
               },
               {
                 "type": "null"
               }
             ]
+          },
+          "reading": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Reading",
+                "description": "What the text of a photo or a PDF without an e-invoice said; then the proposal rests on it and is to be checked."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "Reading": {
+        "type": "object",
+        "description": "What was read from the text of a receipt.",
+        "required": [
+          "vat_read"
+        ],
+        "properties": {
+          "issuer": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Who wrote it."
+          },
+          "total": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Amount",
+                "description": "The total."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "vat_read": {
+            "type": "boolean",
+            "description": "Whether it shows how the total divides by rates of VAT; if not, the proposal is without VAT."
           }
         }
       },
@@ -3316,9 +6115,23 @@
           "book"
         ],
         "properties": {
+          "account": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "For a receipt read from its text: the account of expense to book on instead of the one proposed, by number or\nidentity."
+          },
           "book": {
             "type": "boolean",
             "description": "Whether to book the proposal with it."
+          },
+          "contact": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The contact of the other party of an e-invoice: a contact's identity, `new` to keep the new contact, empty\nfor none; left out, the first suggestion stays."
           },
           "date": {
             "type": [
@@ -3340,12 +6153,17 @@
         "type": "object",
         "description": "The recovery code of books, shown once.",
         "required": [
+          "space",
           "code"
         ],
         "properties": {
           "code": {
             "type": "string",
             "description": "53 characters in groups of four."
+          },
+          "space": {
+            "type": "string",
+            "description": "The space the books are in at the relay: recovering asks for it, too."
           }
         }
       },
@@ -3377,6 +6195,19 @@
           "name": {
             "type": "string",
             "description": "Its name."
+          }
+        }
+      },
+      "Reopen": {
+        "type": "object",
+        "description": "Reopening the latest closing.",
+        "required": [
+          "reason"
+        ],
+        "properties": {
+          "reason": {
+            "type": "string",
+            "description": "Why it is reopened."
           }
         }
       },
@@ -3451,6 +6282,48 @@
           }
         }
       },
+      "Session": {
+        "type": "object",
+        "description": "Whether people sign in here, and who has.",
+        "required": [
+          "server"
+        ],
+        "properties": {
+          "person": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PersonView",
+                "description": "Who is signed in."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "server": {
+            "type": "boolean",
+            "description": "A server people sign in at, by `/auth/login?next=/`; else devices pair."
+          }
+        }
+      },
+      "SetAdapter": {
+        "type": "object",
+        "description": "Setting the adapter of a country.",
+        "required": [
+          "url",
+          "token"
+        ],
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "The token spezado authenticates itself with."
+          },
+          "url": {
+            "type": "string",
+            "description": "Its address: `https://…`, or `http://127.0.0.1:…` on this device."
+          }
+        }
+      },
       "SetUp": {
         "type": "object",
         "description": "Setting up books for a person.",
@@ -3520,6 +6393,13 @@
             "type": "string",
             "description": "The account: its national number or identity."
           },
+          "attributed": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "`YYYY-MM-DD`: the day it counts on where profit is determined by receipts and payments, if not its date – a\nregularly recurring payment within ten days of the turn of the year (§ 11 EStG)."
+          },
           "date": {
             "type": "string",
             "description": "`YYYY-MM-DD`."
@@ -3549,6 +6429,49 @@
           "text": {
             "type": "string",
             "description": "What it is about."
+          }
+        }
+      },
+      "SubmissionView": {
+        "type": "object",
+        "description": "What the adapter answered.",
+        "required": [
+          "state",
+          "test",
+          "receipts"
+        ],
+        "properties": {
+          "message": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "How the authority explained a rejection."
+          },
+          "receipts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The file names of what the authority returned."
+          },
+          "state": {
+            "type": "string",
+            "description": "`submitted`, `accepted` or `rejected`."
+          },
+          "test": {
+            "type": "boolean",
+            "description": "Whether it was a test submission."
+          }
+        }
+      },
+      "Submit": {
+        "type": "object",
+        "description": "Submitting a prepared filing.",
+        "properties": {
+          "test": {
+            "type": "boolean",
+            "description": "A test submission the authority does not process; nothing is recorded."
           }
         }
       },
@@ -3640,6 +6563,14 @@
               "null"
             ],
             "description": "`read`, `write` or `manage` – the person's own devices; `manage` when none."
+          },
+          "until": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "The last day the device may read and write – an auditor's –; unlimited when absent."
           }
         }
       },
@@ -3668,14 +6599,10 @@
         "description": "Recovering books with their recovery code.",
         "required": [
           "relay",
-          "books",
+          "space",
           "code"
         ],
         "properties": {
-          "books": {
-            "type": "string",
-            "description": "The identity of the books."
-          },
           "code": {
             "type": "string",
             "description": "The recovery code."
@@ -3690,6 +6617,10 @@
           "relay": {
             "type": "string",
             "description": "The address of the relay."
+          },
+          "space": {
+            "type": "string",
+            "description": "The space of the books, as starting to synchronise answered it with the code."
           }
         }
       },
@@ -3700,7 +6631,8 @@
           "received",
           "sent",
           "added",
-          "waiting"
+          "waiting",
+          "rejected"
         ],
         "properties": {
           "added": {
@@ -3714,6 +6646,13 @@
             "type": "integer",
             "description": "Events and originals received.",
             "minimum": 0
+          },
+          "rejected": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "What the relay refused for good, in its words: it stays on this device."
           },
           "sent": {
             "type": "integer",
@@ -3733,6 +6672,13 @@
           "relay"
         ],
         "properties": {
+          "key": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The key the relay asks for to found something new on it, if it does."
+          },
           "name": {
             "type": [
               "string",
@@ -3742,7 +6688,7 @@
           },
           "relay": {
             "type": "string",
-            "description": "The address of the relay: `https://relay.example.org`."
+            "description": "The address of the relay: `https://relay.example.org/relay/spezado`."
           }
         }
       },
@@ -3774,6 +6720,61 @@
           "name": {
             "type": "string",
             "description": "Its name."
+          }
+        }
+      },
+      "Terms": {
+        "type": "object",
+        "description": "The remaining terms of a position of the balance sheet.",
+        "required": [
+          "field",
+          "up_to_one_year",
+          "over_one_year",
+          "over_five_years",
+          "unknown"
+        ],
+        "properties": {
+          "field": {
+            "type": "string",
+            "description": "The position."
+          },
+          "over_five_years": {
+            "$ref": "#/components/schemas/Amount",
+            "description": "Due after more than five years."
+          },
+          "over_one_year": {
+            "$ref": "#/components/schemas/Amount",
+            "description": "Due after more than a year – those after five included."
+          },
+          "unknown": {
+            "$ref": "#/components/schemas/Amount",
+            "description": "On accounts without a remaining term: to be divided by whoever draws up the balance sheet."
+          },
+          "up_to_one_year": {
+            "$ref": "#/components/schemas/Amount",
+            "description": "Due within a year."
+          }
+        }
+      },
+      "TradeTax": {
+        "type": "object",
+        "description": "The trade tax multiplier of the owner's municipality.",
+        "properties": {
+          "from": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "From when it applies, `YYYY-MM-DD`: when changing, today if none."
+          },
+          "multiplier": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "The multiplier in percent, at least 200; none when the owner is not subject to trade tax.",
+            "minimum": 0
           }
         }
       },
