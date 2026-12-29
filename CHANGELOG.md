@@ -2,9 +2,10 @@
 
 ## [Unreleased]
 
-## [0.3.0] – 2026-12-29
+## [0.4.2] – 2026-12-29
 
-On spezado 0.4.2. **Update if you use 0.2.0:** the spezado 0.3.0 it installed can be brought down by a small PDF made for it
+On spezado 0.4.2, and from now on with its version numbers: apps 0.4.x belong to spezado 0.4.x. 0.3.0 has a tag, but was never
+released. **Update if you use 0.2.0:** the spezado 0.3.0 it installed can be brought down by a small PDF made for it
 ([GHSA-232f-f577-vx98](https://github.com/spezado/spezado/security/advisories/GHSA-232f-f577-vx98)).
 
 ### Added

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: MIT
-# What CHANGELOG.md says about a version, for the release on GitHub: `scripts/release-notes.sh 0.3.0`. Exit status 1 if
+# What CHANGELOG.md says about a version, for the release on GitHub: `scripts/release-notes.sh 0.4.2`. Exit status 1 if
 # it says nothing.
 set -euo pipefail
 cd "$(dirname "$0")/.."
