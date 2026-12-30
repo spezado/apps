@@ -2,7 +2,14 @@
 
 ## [Unreleased]
 
+## [0.5.0] – 2026-12-31
+
+On spezado 0.5.0. Nothing changes in what the app does.
+
+- A spezado 0.4 the app installed is replaced by 0.5.0, as before: the app asks first, and the books stay as they are. One from
+  elsewhere still has to be 0.4 or newer.
 - The design system is that of kernoid 0.13.2 (`kernoid_ui`, `kernoid_l10n`), whose widgets are those of 0.12.
+- The client follows the API of spezado 0.5.0, which is that of 0.4.2.
 
 ## [0.4.2] – 2026-12-29
 
