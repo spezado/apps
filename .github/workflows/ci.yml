@@ -63,11 +63,13 @@ jobs:
           if [[ "$RUNNER_OS" == Windows ]]; then echo "FLUTTER=flutter.bat" >> "$GITHUB_ENV"; else echo "FLUTTER=flutter" >> "$GITHUB_ENV"; fi
       - name: Libraries for Linux – GTK, and libsecret for the keychain
         if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev libsecret-1-dev
+        uses: falkoss/starterpack/.github/actions/nix@afb447f1a95b2337f240b02bc1770377b77f3cd6
+        with:
+          libraries: clang cmake ninja pkg-config gtk3 libsecret
       - run: $FLUTTER pub get --enforce-lockfile
       - name: Build
         run: |
-          if [[ "$RUNNER_OS" == Windows ]]; then "$FLUTTER" build windows --release; else "$FLUTTER" build linux --release; fi
+          if [[ "$RUNNER_OS" == Windows ]]; then "$FLUTTER" build windows --release; else with-libraries "$FLUTTER" build linux --release; fi
 
   licences:
     uses: falkoss/starterpack/.github/workflows/reuse.yml@ecd773ca4e2203c50e1a99ce29de24acbc12ec79
