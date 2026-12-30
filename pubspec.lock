@@ -328,20 +328,20 @@ packages:
     dependency: "direct main"
     description:
       path: "kit/flutter/kernoid_l10n"
-      ref: "v0.12.0"
-      resolved-ref: fab102f6d34c44a0d7ff420ecf089a509394f7e7
+      ref: "v0.13.2"
+      resolved-ref: f51063d090a08026bb9f315912633ac62fc26eb2
       url: "https://github.com/kernoid/kernoid"
     source: git
-    version: "0.12.0"
+    version: "0.13.2"
   kernoid_ui:
     dependency: "direct main"
     description:
       path: "kit/flutter/kernoid_ui"
-      ref: "v0.12.0"
-      resolved-ref: fab102f6d34c44a0d7ff420ecf089a509394f7e7
+      ref: "v0.13.2"
+      resolved-ref: f51063d090a08026bb9f315912633ac62fc26eb2
       url: "https://github.com/kernoid/kernoid"
     source: git
-    version: "0.12.0"
+    version: "0.13.2"
   leak_tracker:
     dependency: transitive
     description:

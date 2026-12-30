@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- The design system is that of kernoid 0.13.2 (`kernoid_ui`, `kernoid_l10n`), whose widgets are those of 0.12.
+
 ## [0.4.2] – 2026-12-29
 
 On spezado 0.4.2, and from now on with its version numbers: apps 0.4.x belong to spezado 0.4.x. 0.3.0 has a tag, but was never
