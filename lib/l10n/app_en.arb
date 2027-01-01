@@ -110,6 +110,8 @@
   "noProposal": "No proposal – file it and book it by hand.",
   "noRegion": "No state",
   "noReports": "No reports for this year.",
+  "noRules": "No figures: this version of spezado does not have the rules of {year}, and does not take those of another year.",
+  "@noRules": { "placeholders": { "year": { "type": "String" } } },
   "noTax": "No tax code",
   "noVatReturns": "No advance VAT returns.",
   "notAnInvoice": "Not read as an e-invoice",

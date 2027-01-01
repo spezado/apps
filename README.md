@@ -3,7 +3,7 @@
 The **desktop and mobile apps** of [spezado](https://spezado.app) – free accounting for everyone – built with Flutter
 and licensed under **MIT**.
 
-> **Status: a preview for the desktop** ([what changed](CHANGELOG.md)). The app keeps books with spezado 0.5: setting them
+> **Status: a preview for the desktop** ([what changed](CHANGELOG.md)). The app keeps books with spezado 0.6: setting them
 > up, overview, journal with reversals, booking (gross amount or lines), accounts with ledgers and opening balances, bank
 > statements and open entries, receipts read by their text and e-invoices, invoices (XRechnung, ZUGFeRD), reports, review,
 > closing and the GoBD export – and installs spezado on this device by itself. Payroll, taxes, fixed assets, contacts,

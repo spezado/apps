@@ -294,6 +294,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noReports => 'No reports for this year.';
 
   @override
+  String noRules(String year) {
+    return 'No figures: this version of spezado does not have the rules of $year, and does not take those of another year.';
+  }
+
+  @override
   String get noTax => 'No tax code';
 
   @override

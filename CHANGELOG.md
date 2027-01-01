@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+## [0.6.0] – 2027-01-01
+
+On spezado 0.6.0, which has the rules of 2027. **Update if you keep German books for 2027.**
+
+- The spezado 0.5 the app installed is replaced by 0.6.0: the app asks first, and the books stay as they are.
+- New: a report this version of spezado has no rules of the year for – the Anlage EÜR and income tax of 2027, whose form and
+  tariff are not published – stands in the list with its deadline and says so. It was left out before.
+- **A trade tax multiplier below 280 %** is refused for 2027, and with it trade tax and corporation tax. The app has no field for
+  it: how to state the new one on the command line says the
+  [changelog of spezado 0.6.0](https://github.com/spezado/spezado/blob/main/CHANGELOG.md).
+- The client follows the API of spezado 0.6.0. A spezado from elsewhere still has to be 0.4 or newer.
+
 ## [0.5.0] – 2026-12-31
 
 On spezado 0.5.0. Nothing changes in what the app does.

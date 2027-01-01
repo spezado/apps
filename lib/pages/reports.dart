@@ -81,18 +81,7 @@ class _ReportsPageState extends State<ReportsPage> {
               ? Muted(t.noReports)
               : ListCard(
                   child: Column(
-                    children: [
-                      for (final item in reports)
-                        KListRow(
-                          title: Text(item.name),
-                          subtitle: Text(
-                            '${date(item.from, state.lang)} – ${date(item.to, state.lang)}'
-                            '${item.due == null ? '' : ' · ${t.due} ${date(item.due!, state.lang)}'}',
-                          ),
-                          trailing: const Icon(KIcons.chevronRight),
-                          onTap: () => setState(() => _open = item),
-                        ),
-                    ],
+                    children: [for (final item in reports) ReportRow(item, onOpen: () => setState(() => _open = item))],
                   ),
                 ),
         ),
@@ -110,6 +99,31 @@ class _ReportsPageState extends State<ReportsPage> {
       context,
       '${figures.id}-${item.from}-${item.to}.csv',
       () async => Uint8List.fromList(utf8.encode('${lines.join('\n')}\n')),
+    );
+  }
+}
+
+/// A report of the year and its deadline. One spezado has no rules of the year for is due all the same: it says so,
+/// and does not open.
+class ReportRow extends StatelessWidget {
+  const ReportRow(this.item, {super.key, required this.onOpen});
+
+  final ReportItem item;
+  final VoidCallback onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t;
+    final lang = AppScope.of(context).lang;
+    final missing = item.missing ?? false;
+    final period =
+        '${date(item.from, lang)} – ${date(item.to, lang)}'
+        '${item.due == null ? '' : ' · ${t.due} ${date(item.due!, lang)}'}';
+    return KListRow(
+      title: Text(item.name),
+      subtitle: Text(missing ? '$period\n${t.noRules(item.to.substring(0, 4))}' : period),
+      trailing: missing ? null : const Icon(KIcons.chevronRight),
+      onTap: missing ? null : onOpen,
     );
   }
 }

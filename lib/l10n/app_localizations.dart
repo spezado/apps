@@ -650,6 +650,12 @@ abstract class AppLocalizations {
   /// **'No reports for this year.'**
   String get noReports;
 
+  /// No description provided for @noRules.
+  ///
+  /// In en, this message translates to:
+  /// **'No figures: this version of spezado does not have the rules of {year}, and does not take those of another year.'**
+  String noRules(String year);
+
   /// No description provided for @noTax.
   ///
   /// In en, this message translates to:

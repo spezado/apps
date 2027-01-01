@@ -93,6 +93,7 @@
   "noProposal": "Kein Vorschlag – ablegen und selbst buchen.",
   "noRegion": "Kein Bundesland",
   "noReports": "Keine Meldungen in diesem Jahr.",
+  "noRules": "Keine Zahlen: In dieser Version von spezado fehlen die Regeln für {year}; die eines anderen Jahres nimmt sie nicht.",
   "noTax": "Kein Steuerschlüssel",
   "noVatReturns": "Keine Umsatzsteuer-Voranmeldungen.",
   "notAnInvoice": "Nicht als E-Rechnung gelesen",
