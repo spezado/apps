@@ -4,11 +4,16 @@
 
 ## [0.6.1] – OPEN
 
-On spezado 0.6.1. The trade tax multiplier of your municipality in the app.
+On spezado 0.6.1. The trade tax multiplier of your municipality in the app, and clear words where macOS asks for the keychain.
 
 - The page *Reports* shows the trade tax multiplier by the time it applies, and changes it from a date on – not below the least
   of that year, 280 % from 2027.
 - Where a multiplier set before is too low from 2027, the page says so at its top: from when, and what to do.
+- **Where spezado does not get the key of your books from the keychain of macOS, the app says so** and what to do: while macOS
+  most likely still asks, and at once where it was refused – after an update as at any other start. It waited for a minute and
+  said “Connection refused”. Trying again goes on with the spezado that waits; macOS does not ask twice.
+- The page to update says beforehand that macOS may ask for the keychain, and what to choose.
+- Where spezado ends while starting for another reason, the app says what spezado said. Not on Windows yet.
 - The client follows the API of spezado 0.6.1. A spezado from elsewhere still has to be 0.4 or newer; before 0.6.1 it tells only
   the multiplier of today.
 

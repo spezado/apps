@@ -61,9 +61,22 @@ class AppState extends ChangeNotifier {
   /// Whether the app can put its own version in the place of the one that is too old.
   bool get canUpdate => canInstall && address == installer.address;
 
+  /// Why the spezado of this app does not answer, where that is the keychain of macOS; null else.
+  KeychainException? keychain;
+
+  /// The spezado this app started that has not answered yet: its process, and the pairing code it was given.
+  ({int process, String code})? _started;
+
+  /// Whether it is to start at login, where that is still to be set.
+  bool? _atLogin;
+
+  Future<void>? _checking;
+
   /// Looks at the spezado paired with. One the app installed is to be the version this app comes with; any other new
   /// enough to talk to. Starts the app's own if it does not answer – after a restart, when it does not start at login.
-  Future<void> check() async {
+  Future<void> check() => _checking ??= _check().whenComplete(() => _checking = null);
+
+  Future<void> _check() async {
     final address = this.address;
     final version = await Installer.versionAt(address);
     // The new version may be there and the earlier one run on, where an update was broken off in between.
@@ -74,20 +87,81 @@ class AppState extends ChangeNotifier {
       _ => Installer.isOlder(version, own ? installer.version : oldestSpezado) ? version : null,
     };
     if (outdated != null) return notifyListeners();
-    if (version != null) return loadBooks();
+    if (version != null) return _arrived();
     if (!canUpdate || await installer.binary() == null) return;
-    await installer.start();
-    for (var i = 0; i < 20 && !await Installer.answers(address); i++) {
-      await Future<void>.delayed(const Duration(milliseconds: 250));
+    try {
+      await _start();
+    } on KeychainException {
+      return;
+    } on InstallException {
+      // The page then says that spezado does not answer.
+      return loadBooks();
+    }
+    await _arrived();
+  }
+
+  /// spezado answers: what an update that had to wait for the keychain left to do is done, and the books are read.
+  Future<void> _arrived() async {
+    _started = null;
+    _tell(null);
+    if (_atLogin case final atLogin?) {
+      _atLogin = null;
+      try {
+        await installer.autostart(atLogin);
+      } on InstallException {
+        // The books matter more; the menu of spezado sets it, too.
+      }
     }
     await loadBooks();
+  }
+
+  /// Forgets the spezado started before if it has ended, or nobody can tell.
+  Future<void> _forgetEnded() async {
+    if (_started case final started? when await installer.runs(started.process) != true) _started = null;
+  }
+
+  /// Starts spezado and waits until it answers; returns its pairing code. One started before that still waits for the
+  /// keychain is waited for, not started twice: macOS would ask twice. Throws what went wrong.
+  Future<String> _start() async {
+    _tell(null);
+    await _forgetEnded();
+    var started = _started;
+    if (started == null) {
+      final code = Installer.newPairingCode();
+      _started = started = (process: await installer.start(pairing: code), code: code);
+    }
+    final waited = Stopwatch()..start();
+    while (!await Installer.answers(installer.address)) {
+      if (await installer.runs(started.process) == false) {
+        _started = null;
+        final why = await installer.whyEnded();
+        if (why is KeychainException) _tell(why);
+        throw why;
+      }
+      if (Platform.isMacOS && keychain == null && waited.elapsed > installer.prompt) {
+        _tell(const KeychainException.asking());
+      }
+      // The first start after an update takes the books over, which may take a while.
+      if (waited.elapsed > installer.patience) throw keychain ?? const InstallException('spezado does not answer');
+      await Future<void>.delayed(const Duration(milliseconds: 250));
+    }
+    _tell(null);
+    return started.code;
+  }
+
+  void _tell(KeychainException? why) {
+    if (keychain == why) return;
+    keychain = why;
+    notifyListeners();
   }
 
   /// Puts the version this app comes with in the place of the one that is too old, on the same books, and pairs with
   /// it. Downloads first: if that fails, the earlier one runs on.
   Future<void> update({required bool atLogin, void Function(double share)? progress}) async {
     await installer.install(progress: progress);
-    await installer.stopOlder();
+    await _forgetEnded();
+    // Where the new one has been started by an earlier try, the earlier one has ended.
+    if (_started == null) await installer.stopOlder();
     await installAndPair(atLogin: atLogin);
     outdated = null;
     await loadBooks();
@@ -96,25 +170,18 @@ class AppState extends ChangeNotifier {
   /// Installs spezado on this device, starts it, pairs with it and – if `atLogin` – has it start at login. Throws
   /// what went wrong; `progress` hears the share of the download done.
   Future<void> installAndPair({required bool atLogin, void Function(double share)? progress}) async {
-    if (await Installer.answers(installer.address)) throw const InstallException('running');
+    await _forgetEnded();
+    if (_started == null && await Installer.answers(installer.address)) throw const InstallException('running');
     await installer.install(progress: progress);
-    final code = Installer.newPairingCode();
-    await installer.start(pairing: code);
-    ApiException? last;
-    // The first start after an update takes the books over, which may take a while.
-    for (var i = 0; i < 240; i++) {
-      try {
-        await pair(installer.address, code, deviceName());
-        last = null;
-        break;
-      } on ApiException catch (error) {
-        last = error;
-        // Not listening yet: try again shortly; anything else is an answer.
-        if (error.status != 0) break;
-        await Future<void>.delayed(const Duration(milliseconds: 250));
-      }
+    _atLogin = atLogin;
+    final code = await _start();
+    _started = null;
+    _atLogin = null;
+    try {
+      await pair(installer.address, code, deviceName());
+    } on ApiException catch (error) {
+      throw InstallException(error.message);
     }
-    if (last != null) throw InstallException(last.message);
     await installer.autostart(atLogin);
   }
 
@@ -190,6 +257,7 @@ class AppState extends ChangeNotifier {
     api = null;
     allBooks = null;
     outdated = null;
+    keychain = null;
     await _secrets.setToken(null);
     notifyListeners();
   }

@@ -2,6 +2,8 @@
 // The spezado paired with is too old for this app: one the app installed is replaced by the version it comes with, on
 // the same books; any other is for the person to update.
 
+import 'dart:io';
+
 import 'package:kernoid_ui/ui.dart';
 
 import '../app/state.dart';
@@ -38,7 +40,11 @@ class _UpdatePageState extends State<UpdatePage> {
       if (!mounted) return;
       setState(() {
         _progress = null;
-        _failure = error.message == 'running' ? t.quitFirst : t.installFailed(error.message);
+        _failure = switch (error) {
+          KeychainException() => keychainText(t, error),
+          InstallException(message: 'running') => t.quitFirst,
+          _ => t.installFailed(error.message),
+        };
       });
     } on Exception catch (error) {
       // Nothing else is expected; it must not leave the page waiting.
@@ -76,6 +82,7 @@ class _UpdatePageState extends State<UpdatePage> {
                       children: [
                         Muted(t.updateText(state.installer.version)),
                         Muted(t.updateBooks),
+                        if (Platform.isMacOS) Muted(t.keychainAhead),
                         KToggleRow(
                           checkbox: true,
                           title: Text(t.startAtLogin),
@@ -83,6 +90,7 @@ class _UpdatePageState extends State<UpdatePage> {
                           onChanged: busy ? null : (value) => setState(() => _atLogin = value),
                         ),
                         if (busy) KProgressBar(value: _progress! > 0 && _progress! < 1 ? _progress : null),
+                        if (state.keychain case final keychain? when busy) Muted(keychainText(t, keychain)),
                         if (_failure case final failure?) Failure(failure),
                         ButtonRow([KButton(label: t.update, onPressed: busy ? null : _update, tone: KTone.primary)]),
                       ],

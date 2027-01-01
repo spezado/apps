@@ -1322,6 +1322,24 @@ abstract class AppLocalizations {
   /// **'A spezado that this app did not install still runs. Quit it – from its icon, or where you started it –, then try again.'**
   String get quitFirst;
 
+  /// No description provided for @keychainAhead.
+  ///
+  /// In en, this message translates to:
+  /// **'When the new version starts, macOS may ask whether spezado may use the keychain, where the key of your books is: it takes each new version for another program. Enter the password of your Mac and choose “Always Allow”.'**
+  String get keychainAhead;
+
+  /// No description provided for @keychainAsking.
+  ///
+  /// In en, this message translates to:
+  /// **'spezado does not answer yet. macOS is probably asking whether it may use the keychain; the window may be behind this one. Enter the password of your Mac and choose “Always Allow”. If nothing happens here after that, try again.'**
+  String get keychainAsking;
+
+  /// No description provided for @keychainRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'spezado did not get the key of your books from the keychain of macOS and has ended. Your books are unharmed. Try again; when macOS asks, enter the password of your Mac and choose “Always Allow”.'**
+  String get keychainRefused;
+
   /// No description provided for @checkReading.
   ///
   /// In en, this message translates to:

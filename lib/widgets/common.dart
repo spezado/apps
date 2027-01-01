@@ -9,6 +9,7 @@ import '../api/transport.dart';
 import '../app/format.dart';
 import '../app/state.dart';
 import '../app/theme.dart';
+import '../install/installer.dart';
 import '../l10n/app_localizations.dart';
 
 export '../app/theme.dart' show headingStyle, titleStyle;
@@ -183,6 +184,10 @@ class Failure extends StatelessWidget {
     child: Text(text, style: TextStyle(color: context.k.error)),
   );
 }
+
+/// What to do where spezado does not get its key from the keychain of macOS.
+String keychainText(AppLocalizations t, KeychainException error) =>
+    error.refused ? t.keychainRefused : t.keychainAsking;
 
 /// An amount as people of the language write it, its figures aligned.
 class Money extends StatelessWidget {

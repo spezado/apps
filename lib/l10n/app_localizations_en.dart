@@ -656,6 +656,18 @@ class AppLocalizationsEn extends AppLocalizations {
       'A spezado that this app did not install still runs. Quit it – from its icon, or where you started it –, then try again.';
 
   @override
+  String get keychainAhead =>
+      'When the new version starts, macOS may ask whether spezado may use the keychain, where the key of your books is: it takes each new version for another program. Enter the password of your Mac and choose “Always Allow”.';
+
+  @override
+  String get keychainAsking =>
+      'spezado does not answer yet. macOS is probably asking whether it may use the keychain; the window may be behind this one. Enter the password of your Mac and choose “Always Allow”. If nothing happens here after that, try again.';
+
+  @override
+  String get keychainRefused =>
+      'spezado did not get the key of your books from the keychain of macOS and has ended. Your books are unharmed. Try again; when macOS asks, enter the password of your Mac and choose “Always Allow”.';
+
+  @override
   String get checkReading => 'Read from the text of the receipt – please check date, amounts and account.';
 
   @override

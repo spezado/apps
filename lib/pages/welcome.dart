@@ -40,7 +40,11 @@ class _WelcomePageState extends State<WelcomePage> {
       if (!mounted) return;
       setState(() {
         _progress = null;
-        _failure = error.message == 'running' ? t.alreadyRunning : t.installFailed(error.message);
+        _failure = switch (error) {
+          KeychainException() => keychainText(t, error),
+          InstallException(message: 'running') => t.alreadyRunning,
+          _ => t.installFailed(error.message),
+        };
         if (error.message == 'running') _connect = true;
       });
     } on Exception catch (error) {
@@ -108,6 +112,7 @@ class _WelcomePageState extends State<WelcomePage> {
                         onChanged: busy ? null : (value) => setState(() => _atLogin = value),
                       ),
                       if (busy) KProgressBar(value: _progress! > 0 && _progress! < 1 ? _progress : null),
+                      if (state.keychain case final keychain? when busy) Muted(keychainText(t, keychain)),
                       if (_failure case final failure?) Failure(failure),
                       ButtonRow([
                         KButton(label: t.installAndStart, onPressed: busy ? null : _install, tone: KTone.primary),

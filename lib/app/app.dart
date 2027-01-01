@@ -65,15 +65,21 @@ class _Home extends StatelessWidget {
       return KScaffold(
         background: context.k.bg,
         body: Center(
-          child: state.failure == null
+          child: state.failure == null && state.keychain == null
               ? const KLoading()
               : Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Failure(context.t.offline(state.address.toString())),
+                    if (state.keychain case final keychain?)
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 560),
+                        child: Failure(keychainText(context.t, keychain)),
+                      )
+                    else
+                      Failure(context.t.offline(state.address.toString())),
                     const SizedBox(height: 12),
                     ButtonRow([
-                      KButton(label: context.t.tryAgain, onPressed: state.loadBooks, tone: KTone.primary),
+                      KButton(label: context.t.tryAgain, onPressed: state.check, tone: KTone.primary),
                       KButton(label: context.t.pairAgain, onPressed: state.unpair),
                     ]),
                   ],

@@ -657,6 +657,18 @@ class AppLocalizationsDe extends AppLocalizations {
       'Es läuft noch ein spezado, das nicht von dieser App installiert wurde. Beende es – über sein Symbol oder dort, wo du es gestartet hast – und versuche es dann erneut.';
 
   @override
+  String get keychainAhead =>
+      'Wenn die neue Version startet, fragt macOS vielleicht, ob spezado den Schlüsselbund benutzen darf, in dem der Schlüssel deiner Bücher liegt: macOS hält jede neue Version für ein anderes Programm. Gib das Passwort deines Macs ein und wähle „Immer erlauben“.';
+
+  @override
+  String get keychainAsking =>
+      'spezado antwortet noch nicht. Wahrscheinlich fragt macOS gerade, ob es den Schlüsselbund benutzen darf; das Fenster liegt vielleicht hinter diesem. Gib das Passwort deines Macs ein und wähle „Immer erlauben“. Geht es danach hier nicht weiter, versuche es erneut.';
+
+  @override
+  String get keychainRefused =>
+      'spezado hat den Schlüssel deiner Bücher nicht aus dem Schlüsselbund von macOS bekommen und sich beendet. Deine Bücher sind unversehrt. Versuche es erneut; wenn macOS fragt, gib das Passwort deines Macs ein und wähle „Immer erlauben“.';
+
+  @override
   String get checkReading => 'Aus dem Text des Belegs gelesen – bitte Datum, Beträge und Konto prüfen.';
 
   @override

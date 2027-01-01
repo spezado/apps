@@ -17,7 +17,13 @@ import 'package:path_provider/path_provider.dart';
 import 'release.g.dart';
 
 class Installer {
-  Installer({this.binaryOverride, this.directory, this.port = 8048, this.patience = const Duration(seconds: 60)});
+  Installer({
+    this.binaryOverride,
+    this.directory,
+    this.port = 8048,
+    this.patience = const Duration(seconds: 60),
+    this.prompt = const Duration(seconds: 4),
+  });
 
   /// A spezado program to use instead of downloading one – for tests and development.
   final String? binaryOverride;
@@ -28,8 +34,12 @@ class Installer {
   /// Where spezado listens when the app starts it.
   final int port;
 
-  /// How long a download may bring nothing before it counts as broken off.
+  /// How long a download may bring nothing before it counts as broken off, and spezado may take to answer once started.
   final Duration patience;
+
+  /// How long spezado usually takes to answer at most. Later than that it waits for something: on macOS most likely
+  /// for the person to answer whether it may have its key.
+  final Duration prompt;
 
   /// The address spezado answers at when the app starts it.
   Uri get address => Uri.parse('http://127.0.0.1:$port');
@@ -198,7 +208,9 @@ class Installer {
     }
     return [
       for (final line in const LineSplitter().convert(listed.stdout as String))
-        if (RegExp(r'^\s*(\d+)\s+(.+?)\s*$').firstMatch(line) case final match?) (int.parse(match[1]!), match[2]!),
+        // One that ended stays listed on macOS, without its name, as long as the app that started it runs.
+        if (!line.endsWith('<defunct>'))
+          if (RegExp(r'^\s*(\d+)\s+(.+?)\s*$').firstMatch(line) case final match?) (int.parse(match[1]!), match[2]!),
     ];
   }
 
@@ -209,14 +221,43 @@ class Installer {
   }
 
   /// Starts spezado on its own, so that it keeps running when the app closes; with `pairing` as its pairing code.
-  Future<void> start({String? pairing}) async {
+  /// Returns its process.
+  Future<int> start({String? pairing}) async {
     final program = await binary() ?? (throw const InstallException('spezado is not installed'));
-    await Process.start(
-      program.path,
-      [..._directory, hasTray ? 'tray' : 'serve', '--port', '$port'],
+    final command = [program.path, ..._directory, hasTray ? 'tray' : 'serve', '--port', '$port'];
+    // What it says when it cannot start goes to a file: a pipe would break once the app closes. The shell makes way
+    // for spezado, which keeps its process.
+    final said = await _said();
+    await said.parent.create(recursive: true);
+    final [first, ...rest] = Platform.isWindows
+        ? command
+        : ['/bin/sh', '-c', r'said=$1; shift; exec "$@" 2>"$said"', 'sh', said.path, ...command];
+    final process = await Process.start(
+      first,
+      rest,
       environment: {'SPEZADO_PAIRING_CODE': ?pairing},
       mode: ProcessStartMode.detached,
     );
+    return process.pid;
+  }
+
+  Future<File> _said() async => File('${(await getApplicationSupportDirectory()).path}/spezado/start.log');
+
+  /// Whether this process still runs; null on Windows, where asking is slow and no keychain makes anybody wait.
+  Future<bool?> runs(int process) async =>
+      Platform.isWindows ? null : (await _programs()).any((program) => program.$1 == process);
+
+  /// Why the spezado started last ended before it answered.
+  Future<InstallException> whyEnded() async {
+    var said = '';
+    try {
+      if (!Platform.isWindows) said = utf8.decode(await (await _said()).readAsBytes(), allowMalformed: true).trim();
+    } on FileSystemException {
+      // Then there is nothing to tell.
+    }
+    // As spezado says it of the key of a workspace that is there (`folder.rs`).
+    if (Platform.isMacOS && said.contains('the key store of this system: ')) return const KeychainException.refused();
+    return InstallException(said.isEmpty ? 'spezado ended before it answered' : said);
   }
 
   /// Starts spezado at login, or stops doing so.
@@ -266,4 +307,13 @@ class InstallException implements Exception {
 
   @override
   String toString() => message;
+}
+
+/// spezado has not got the key of the books from the keychain of macOS, which asks for it after every update.
+class KeychainException extends InstallException {
+  const KeychainException.refused() : refused = true, super('the keychain did not give spezado its key');
+  const KeychainException.asking() : refused = false, super('spezado does not answer yet');
+
+  /// Whether it was refused, so that spezado ended; else spezado most likely still waits for the answer.
+  final bool refused;
 }
