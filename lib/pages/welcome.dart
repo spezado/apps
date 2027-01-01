@@ -43,6 +43,13 @@ class _WelcomePageState extends State<WelcomePage> {
         _failure = error.message == 'running' ? t.alreadyRunning : t.installFailed(error.message);
         if (error.message == 'running') _connect = true;
       });
+    } on Exception catch (error) {
+      // Nothing else is expected; it must not leave the page waiting.
+      if (!mounted) return;
+      setState(() {
+        _progress = null;
+        _failure = t.installFailed('$error');
+      });
     }
   }
 

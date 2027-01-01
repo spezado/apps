@@ -40,6 +40,13 @@ class _UpdatePageState extends State<UpdatePage> {
         _progress = null;
         _failure = error.message == 'running' ? t.quitFirst : t.installFailed(error.message);
       });
+    } on Exception catch (error) {
+      // Nothing else is expected; it must not leave the page waiting.
+      if (!mounted) return;
+      setState(() {
+        _progress = null;
+        _failure = t.installFailed('$error');
+      });
     }
   }
 

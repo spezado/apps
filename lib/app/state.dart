@@ -7,6 +7,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:ui';
 
+import 'package:flutter/services.dart' show PlatformException;
 import 'package:kernoid_ui/ui.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -65,7 +66,9 @@ class AppState extends ChangeNotifier {
   Future<void> check() async {
     final address = this.address;
     final version = await Installer.versionAt(address);
-    final own = canUpdate && await installer.hasOlder() && await installer.binary() == null;
+    // The new version may be there and the earlier one run on, where an update was broken off in between.
+    final own =
+        canUpdate && await installer.hasOlder() && (await installer.binary() == null || await installer.runsOlder());
     outdated = switch (version) {
       null => own ? '' : null,
       _ => Installer.isOlder(version, own ? installer.version : oldestSpezado) ? version : null,
@@ -280,7 +283,15 @@ class Secrets {
 
   final FlutterSecureStorage _storage;
 
-  Future<String?> token() => _storage.read(key: _tokenKey);
+  /// The token; null, too, where the person refuses the app its own entry: macOS asks for it after every update of
+  /// the app. The app then offers to pair instead of staying blank, and asks again when it next starts.
+  Future<String?> token() async {
+    try {
+      return await _storage.read(key: _tokenKey);
+    } on PlatformException {
+      return null;
+    }
+  }
 
   Future<void> setToken(String? token) =>
       token == null ? _storage.delete(key: _tokenKey) : _storage.write(key: _tokenKey, value: token);

@@ -12,6 +12,11 @@ On spezado 0.6.0, which has the rules of 2027. **Update if you keep German books
 - **A trade tax multiplier below 280 %** is refused for 2027, and with it trade tax and corporation tax. The app has no field for
   it: how to state the new one on the command line says the
   [changelog of spezado 0.6.0](https://github.com/spezado/spezado/blob/main/CHANGELOG.md).
+- **An update that breaks off says so** and can be tried again. Where the connection was lost in the middle of the download,
+  the page waited for good; where the app was closed between the download and the start of the new version, the earlier one
+  ran on, and the app did not ask again.
+- The app no longer stays blank where its entry in the keychain is refused to it, which macOS asks about after an update of the
+  app: it offers to pair, and asks again when it next starts.
 - The client follows the API of spezado 0.6.0. A spezado from elsewhere still has to be 0.4 or newer.
 
 ## [0.5.0] – 2026-12-31
