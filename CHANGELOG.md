@@ -2,7 +2,7 @@
 
 ## [Unreleased]
 
-## [0.6.0] – 2027-01-01
+## [0.6.0] – 2027-01-02
 
 On spezado 0.6.0, which has the rules of 2027. **Update if you keep German books for 2027.**
 
