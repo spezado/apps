@@ -126,6 +126,28 @@ void main() {
       await picture(tester, name);
     }
 
+    // The multiplier of trade tax, from a year whose least is 280 %.
+    await go(tester, 'Reports');
+    await until(tester, find.text('no trade tax'));
+    await tester.ensureVisible(find.widgetWithText(KButton, 'Change'));
+    await tester.tap(find.widgetWithText(KButton, 'Change'));
+    await settle(tester);
+    await tester.enterText(find.widgetWithText(KTextFormField, 'Valid from'), '2027-01-01');
+    await tester.ensureVisible(find.text('Subject to trade tax'));
+    await settle(tester);
+    await tester.tap(find.text('Subject to trade tax'));
+    await settle(tester);
+    await tester.enterText(
+      // A spezado before 0.6.1 does not tell the least.
+      find.ancestor(of: find.textContaining('Multiplier in percent'), matching: find.byType(KTextFormField)),
+      '300',
+    );
+    await tester.ensureVisible(find.widgetWithText(KButton, 'Apply'));
+    await settle(tester);
+    await tester.tap(find.widgetWithText(KButton, 'Apply'));
+    await until(tester, find.text('300 %'));
+    await picture(tester, '13c-trade-tax');
+
     if (receipt.isNotEmpty) {
       await go(tester, 'Documents');
       chosenByTest = (name: 'receipt.jpg', bytes: File(receipt).readAsBytesSync());

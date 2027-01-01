@@ -693,4 +693,40 @@ class AppLocalizationsDe extends AppLocalizations {
   String keepUntil(String day) {
     return 'aufbewahren mindestens bis $day';
   }
+
+  @override
+  String get tradeTaxMultiplier => 'Gewerbesteuer-Hebesatz';
+
+  @override
+  String get multiplier => 'Hebesatz in Prozent';
+
+  @override
+  String multiplierPercent(String least) {
+    return 'Hebesatz in Prozent (mindestens $least)';
+  }
+
+  @override
+  String multiplierLeast(String least) {
+    return 'Eine ganze Zahl, mindestens $least';
+  }
+
+  @override
+  String multiplierTooLow(String multiplier, String from, String least) {
+    return 'Der Hebesatz von $multiplier % ist ab $from zu niedrig: Das Gesetz verlangt mindestens $least % (§ 16 Abs. 4 GewStG). Gewerbesteuer und Körperschaftsteuer werden ab dann nicht berechnet, bis du den neuen Hebesatz deiner Gemeinde einträgst.';
+  }
+
+  @override
+  String get multiplierHint =>
+      'Deine Gemeinde legt ihn fest, für ganze Kalenderjahre. Er gilt ab dem eingetragenen Tag bis zum nächsten in der Liste; die Jahre davor bleiben, wie sie sind.';
+
+  @override
+  String get subjectToTradeTax => 'Gewerbesteuerpflichtig';
+
+  @override
+  String get noTradeTax => 'keine Gewerbesteuer';
+
+  @override
+  String since(String from) {
+    return 'seit $from';
+  }
 }

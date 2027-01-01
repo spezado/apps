@@ -1393,6 +1393,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'keep until {day} at least'**
   String keepUntil(String day);
+
+  /// No description provided for @tradeTaxMultiplier.
+  ///
+  /// In en, this message translates to:
+  /// **'Trade tax multiplier'**
+  String get tradeTaxMultiplier;
+
+  /// No description provided for @multiplier.
+  ///
+  /// In en, this message translates to:
+  /// **'Multiplier in percent'**
+  String get multiplier;
+
+  /// No description provided for @multiplierPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'Multiplier in percent (at least {least})'**
+  String multiplierPercent(String least);
+
+  /// No description provided for @multiplierLeast.
+  ///
+  /// In en, this message translates to:
+  /// **'A whole number, at least {least}'**
+  String multiplierLeast(String least);
+
+  /// No description provided for @multiplierTooLow.
+  ///
+  /// In en, this message translates to:
+  /// **'The trade tax multiplier of {multiplier} % is too low from {from}: the law asks for at least {least} % (§ 16 Abs. 4 GewStG). From then on trade tax and corporation tax are not computed until you enter the new multiplier of your municipality.'**
+  String multiplierTooLow(String multiplier, String from, String least);
+
+  /// No description provided for @multiplierHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your municipality sets it, for whole calendar years. It applies from the day you enter until the next one in the list; the years before stay as they are.'**
+  String get multiplierHint;
+
+  /// No description provided for @subjectToTradeTax.
+  ///
+  /// In en, this message translates to:
+  /// **'Subject to trade tax'**
+  String get subjectToTradeTax;
+
+  /// No description provided for @noTradeTax.
+  ///
+  /// In en, this message translates to:
+  /// **'no trade tax'**
+  String get noTradeTax;
+
+  /// No description provided for @since.
+  ///
+  /// In en, this message translates to:
+  /// **'since {from}'**
+  String since(String from);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

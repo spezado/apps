@@ -216,5 +216,14 @@
   "byName": "über den Namen",
   "searchDocuments": "In Belegen suchen",
   "nothingFound": "Nichts gefunden.",
-  "keepUntil": "aufbewahren mindestens bis {day}"
+  "keepUntil": "aufbewahren mindestens bis {day}",
+  "tradeTaxMultiplier": "Gewerbesteuer-Hebesatz",
+  "multiplier": "Hebesatz in Prozent",
+  "multiplierPercent": "Hebesatz in Prozent (mindestens {least})",
+  "multiplierLeast": "Eine ganze Zahl, mindestens {least}",
+  "multiplierTooLow": "Der Hebesatz von {multiplier} % ist ab {from} zu niedrig: Das Gesetz verlangt mindestens {least} % (§ 16 Abs. 4 GewStG). Gewerbesteuer und Körperschaftsteuer werden ab dann nicht berechnet, bis du den neuen Hebesatz deiner Gemeinde einträgst.",
+  "multiplierHint": "Deine Gemeinde legt ihn fest, für ganze Kalenderjahre. Er gilt ab dem eingetragenen Tag bis zum nächsten in der Liste; die Jahre davor bleiben, wie sie sind.",
+  "subjectToTradeTax": "Gewerbesteuerpflichtig",
+  "noTradeTax": "keine Gewerbesteuer",
+  "since": "seit {from}"
 }

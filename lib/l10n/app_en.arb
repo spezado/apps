@@ -307,5 +307,18 @@
         "type": "String"
       }
     }
-  }
+  },
+  "tradeTaxMultiplier": "Trade tax multiplier",
+  "multiplier": "Multiplier in percent",
+  "multiplierPercent": "Multiplier in percent (at least {least})",
+  "@multiplierPercent": { "placeholders": { "least": { "type": "String" } } },
+  "multiplierLeast": "A whole number, at least {least}",
+  "@multiplierLeast": { "placeholders": { "least": { "type": "String" } } },
+  "multiplierTooLow": "The trade tax multiplier of {multiplier} % is too low from {from}: the law asks for at least {least} % (§ 16 Abs. 4 GewStG). From then on trade tax and corporation tax are not computed until you enter the new multiplier of your municipality.",
+  "@multiplierTooLow": { "placeholders": { "multiplier": { "type": "String" }, "from": { "type": "String" }, "least": { "type": "String" } } },
+  "multiplierHint": "Your municipality sets it, for whole calendar years. It applies from the day you enter until the next one in the list; the years before stay as they are.",
+  "subjectToTradeTax": "Subject to trade tax",
+  "noTradeTax": "no trade tax",
+  "since": "since {from}",
+  "@since": { "placeholders": { "from": { "type": "String" } } }
 }

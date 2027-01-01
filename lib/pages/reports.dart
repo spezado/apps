@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // The reports of the year – the advance VAT returns with their deadlines, the annual ones – and their figures, which
-// can be saved as CSV.
+// can be saved as CSV; and the trade tax multiplier they are computed with.
 
 import 'dart:convert';
 import 'dart:typed_data';
@@ -12,6 +12,7 @@ import '../app/format.dart';
 import '../app/state.dart';
 import '../widgets/common.dart';
 import '../widgets/files.dart';
+import '../widgets/trade_tax.dart';
 
 class ReportsPage extends StatefulWidget {
   const ReportsPage({super.key});
@@ -75,6 +76,7 @@ class _ReportsPageState extends State<ReportsPage> {
     return PageFrame(
       title: '${t.reports} ${state.year}',
       children: [
+        const TradeTaxNotice(),
         Loaded<List<ReportItem>>(
           load: (api, books, state) => api.reports(books: books, year: state.year, lang: state.lang),
           builder: (context, reports) => reports.isEmpty
@@ -85,6 +87,7 @@ class _ReportsPageState extends State<ReportsPage> {
                   ),
                 ),
         ),
+        const TradeTaxFacts(),
       ],
     );
   }

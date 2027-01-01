@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+## [0.6.1] – OPEN
+
+On spezado 0.6.1. The trade tax multiplier of your municipality in the app.
+
+- The page *Reports* shows the trade tax multiplier by the time it applies, and changes it from a date on – not below the least
+  of that year, 280 % from 2027.
+- Where a multiplier set before is too low from 2027, the page says so at its top: from when, and what to do.
+- The client follows the API of spezado 0.6.1. A spezado from elsewhere still has to be 0.4 or newer; before 0.6.1 it tells only
+  the multiplier of today.
+
 ## [0.6.0] – 2027-01-02
 
 On spezado 0.6.0, which has the rules of 2027. **Update if you keep German books for 2027.**

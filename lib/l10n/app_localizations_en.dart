@@ -692,4 +692,40 @@ class AppLocalizationsEn extends AppLocalizations {
   String keepUntil(String day) {
     return 'keep until $day at least';
   }
+
+  @override
+  String get tradeTaxMultiplier => 'Trade tax multiplier';
+
+  @override
+  String get multiplier => 'Multiplier in percent';
+
+  @override
+  String multiplierPercent(String least) {
+    return 'Multiplier in percent (at least $least)';
+  }
+
+  @override
+  String multiplierLeast(String least) {
+    return 'A whole number, at least $least';
+  }
+
+  @override
+  String multiplierTooLow(String multiplier, String from, String least) {
+    return 'The trade tax multiplier of $multiplier % is too low from $from: the law asks for at least $least % (§ 16 Abs. 4 GewStG). From then on trade tax and corporation tax are not computed until you enter the new multiplier of your municipality.';
+  }
+
+  @override
+  String get multiplierHint =>
+      'Your municipality sets it, for whole calendar years. It applies from the day you enter until the next one in the list; the years before stay as they are.';
+
+  @override
+  String get subjectToTradeTax => 'Subject to trade tax';
+
+  @override
+  String get noTradeTax => 'no trade tax';
+
+  @override
+  String since(String from) {
+    return 'since $from';
+  }
 }
