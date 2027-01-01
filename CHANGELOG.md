@@ -15,8 +15,11 @@ On spezado 0.6.0, which has the rules of 2027. **Update if you keep German books
 - **An update that breaks off says so** and can be tried again. Where the connection was lost in the middle of the download,
   the page waited for good; where the app was closed between the download and the start of the new version, the earlier one
   ran on, and the app did not ask again.
-- The app no longer stays blank where its entry in the keychain is refused to it, which macOS asks about after an update of the
-  app: it offers to pair, and asks again when it next starts.
+- **On a Mac, macOS may ask for the keychain after every update:** once for the app, whose access to spezado is kept there, and
+  once for spezado, for the key of your books. The programs are not signed with an Apple developer certificate, so macOS takes
+  each new version for another program. If you have just updated, enter the password of your Mac and choose “Always Allow”.
+  Your books stay as they are whatever you choose; without its key spezado cannot open them until you allow it.
+- Where the app was refused its entry, it stayed blank. It now offers to pair, and asks again when it next starts.
 - The client follows the API of spezado 0.6.0. A spezado from elsewhere still has to be 0.4 or newer.
 
 ## [0.5.0] – 2026-12-31
