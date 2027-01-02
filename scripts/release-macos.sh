@@ -36,5 +36,16 @@ if [ "$account" != runner ] && left=$(cd "$work" && LC_ALL=C grep -rlawF "$accou
   echo "::error::these files name the account: $left" >&2
   exit 1
 fi
+# The signature – ad hoc – holds, and the app and what is in it have no entitlement for debugging, which Xcode adds unless
+# told otherwise: macos/Runner/Configs/Release.xcconfig. A signature that cannot be read is refused too.
+signed=$work/$name/spezado.app
+codesign --verify --deep --strict "$signed"
+while IFS= read -r bundle; do
+  rights=$(codesign -d --entitlements - "$bundle" 2>/dev/null) || { echo "::error::no signature: ${bundle##*/}" >&2; exit 1; }
+  if [[ $rights == *get-task-allow* ]]; then
+    echo "::error::${bundle##*/} may be debugged (com.apple.security.get-task-allow)" >&2
+    exit 1
+  fi
+done < <(find "$signed" -name '*.app' -o -name '*.appex')
 # Without the attributes macOS gives to files on a Mac in use: `unzip` makes files of them, which break the signature.
 ditto -c -k --norsrc --noextattr --keepParent "$work/$name" "$archive"

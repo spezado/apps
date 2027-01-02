@@ -1,2 +1,6 @@
 #include "../../Flutter/Flutter-Release.xcconfig"
 #include "Warnings.xcconfig"
+
+// Xcode gives a build that is not signed for distribution an entitlement of its own, for debugging
+// (com.apple.security.get-task-allow): a release has the app's own and no other.
+CODE_SIGN_INJECT_BASE_ENTITLEMENTS = NO

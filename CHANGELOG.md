@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- The app for the Mac has the entitlements it asks for and no other.
+
 ## [0.7.0] – 2027-01-02
 
 On spezado 0.7.0. Update spezado on every device of synchronised books.
