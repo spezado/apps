@@ -657,6 +657,25 @@ class AppLocalizationsDe extends AppLocalizations {
       'Es läuft noch ein spezado, das nicht von dieser App installiert wurde. Beende es – über sein Symbol oder dort, wo du es gestartet hast – und versuche es dann erneut.';
 
   @override
+  String get heldBack => 'In diesen Büchern sind Einträge auf die Zukunft datiert';
+
+  @override
+  String heldBackUntil(String name, int count, String day) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count Einträge', one: '1 Eintrag');
+    return '$name: $_temp0, datiert bis $day';
+  }
+
+  @override
+  String heldBackNever(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count Einträge', one: '1 Eintrag');
+    return '$name: $_temp0, datiert nach dem Jahr 9999';
+  }
+
+  @override
+  String get heldBackHelp =>
+      'Sie zählen in allen Summen mit. Bis ihre Zeit gekommen ist, kannst du nichts abschließen, und eine Meldung geht nur nach deiner Bestätigung hinaus. Stell auf dem genannten Gerät die Uhr richtig und aktualisiere spezado auf allen Geräten.';
+
+  @override
   String get keychainAhead =>
       'Wenn die neue Version startet, fragt macOS vielleicht, ob spezado den Schlüsselbund benutzen darf, in dem der Schlüssel deiner Bücher liegt: macOS hält jede neue Version für ein anderes Programm. Gib das Passwort deines Macs ein und wähle „Immer erlauben“.';
 

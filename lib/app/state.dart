@@ -224,6 +224,9 @@ class AppState extends ChangeNotifier {
   BooksSummary? get current => allBooks?.firstOrNull;
   String? get books => current?.id;
 
+  /// What devices dated more than a day ahead in the books shown; none from a spezado before 0.7.
+  List<HeldBack> get heldBack => current?.heldBack ?? const [];
+
   void _connect(Uri address, String token) {
     _changes?.cancel();
     _transport?.close();
@@ -290,6 +293,8 @@ class AppState extends ChangeNotifier {
   void go(Screen to) {
     page = to;
     notifyListeners();
+    // Their time may have come, which changes nothing in the books.
+    if (heldBack.isNotEmpty) loadBooks();
   }
 
   void setYear(int to) {

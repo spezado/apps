@@ -1322,6 +1322,30 @@ abstract class AppLocalizations {
   /// **'A spezado that this app did not install still runs. Quit it – from its icon, or where you started it –, then try again.'**
   String get quitFirst;
 
+  /// No description provided for @heldBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Entries in these books are dated in the future'**
+  String get heldBack;
+
+  /// No description provided for @heldBackUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: {count, plural, =1{1 entry} other{{count} entries}}, dated up to {day}'**
+  String heldBackUntil(String name, int count, String day);
+
+  /// No description provided for @heldBackNever.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: {count, plural, =1{1 entry} other{{count} entries}}, dated after the year 9999'**
+  String heldBackNever(String name, int count);
+
+  /// No description provided for @heldBackHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'They count in every sum. Until their time has come, the books cannot be closed, and a filing goes out only when you confirm it. Set the clock of that device right, and update spezado on every device.'**
+  String get heldBackHelp;
+
   /// No description provided for @keychainAhead.
   ///
   /// In en, this message translates to:

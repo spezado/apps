@@ -21,6 +21,7 @@ import '../pages/review.dart';
 import '../pages/set_up.dart';
 import '../pages/update.dart';
 import '../widgets/common.dart';
+import '../widgets/held_back.dart';
 import 'state.dart';
 import 'theme.dart';
 
@@ -145,6 +146,7 @@ class _Shell extends StatelessWidget {
     final content = Column(
       children: [
         if (state.failure case final failure?) Failure(failure),
+        const HeldBackNotice(),
         Expanded(
           child: KeyedSubtree(key: ValueKey(state.page), child: page),
         ),

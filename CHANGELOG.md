@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+## [0.7.0] – OPEN
+
+On spezado 0.7.0. Update spezado on every device of synchronised books.
+
+- **Where entries in your books are dated more than a day ahead** – the clock of a device was wrong – every page says so: which
+  device, how many, up to when, and what to do. They count in every sum; until their time has come, no period can be closed.
+- The spezado the app installed is replaced by 0.7.0: the app asks first, and the books stay as they are. On a Mac, macOS may ask
+  for the keychain again.
+- The client follows the API of spezado 0.7.0. A spezado from elsewhere still has to be 0.4 or newer; before 0.7.0 it does not
+  tell what is dated ahead.
+
 ## [0.6.1] – 2027-01-02
 
 On spezado 0.6.1. The trade tax multiplier of your municipality in the app, and clear words where macOS asks for the keychain.
