@@ -2,7 +2,7 @@
 
 ## [Unreleased]
 
-## [0.7.0] – OPEN
+## [0.7.0] – 2027-01-02
 
 On spezado 0.7.0. Update spezado on every device of synchronised books.
 
