@@ -1,5 +1,11 @@
 // SPDX-License-Identifier: MIT
 // What the app does when putting the new spezado in the place of the earlier one does not go through.
+//
+// These tests start programs, which takes seconds on a busy computer. None of them expects something within a fixed time:
+// where the app is to react at once, it is given a long time to wait and must not use it up.
+
+@Timeout(Duration(minutes: 3))
+library;
 
 import 'dart:async';
 import 'dart:io';
@@ -30,9 +36,9 @@ void main() {
   tearDown(() => support.deleteSync(recursive: true));
 
   /// Installs with this answer to the download and returns what went wrong.
-  Future<String> failure(Stream<List<int>> Function() body) async {
+  Future<String> failure(Stream<List<int>> Function() body, {Duration patience = const Duration(minutes: 1)}) async {
     final client = MockClient.streaming((_, _) async => http.StreamedResponse(body(), 200, contentLength: 1000));
-    final installer = Installer(patience: const Duration(milliseconds: 100));
+    final installer = Installer(patience: patience);
     try {
       await http.runWithClient(installer.install, () => client);
     } on InstallException catch (error) {
@@ -52,7 +58,10 @@ void main() {
       await failure(brokenOff),
       allOf(endsWith('Connection closed while receiving data'), isNot(contains('signed'))),
     );
-    expect(await failure(() => StreamController<List<int>>().stream), contains('no answer'));
+    expect(
+      await failure(() => StreamController<List<int>>().stream, patience: const Duration(milliseconds: 100)),
+      contains('no answer'),
+    );
     expect(await failure(() => Stream.value([1, 2, 3])), contains('the checksum does not match'));
   }, skip: Installer.platform == null);
 
@@ -64,9 +73,9 @@ void main() {
     final program = await File('/bin/sleep').copy('${support.path}/spezado/0.1.0/spezado');
     // macOS ends a copy of a program of its own unless it is signed anew.
     await Process.run('codesign', ['-f', '-s', '-', program.path]);
-    final process = await Process.start(program.path, ['60']);
+    final process = await Process.start(program.path, ['600']);
     // Just started, a process may still have the name of the one that starts it.
-    for (var i = 0; i < 50 && !await installer.runsOlder(); i++) {
+    for (var i = 0; i < 600 && !await installer.runsOlder(); i++) {
       await Future<void>.delayed(const Duration(milliseconds: 100));
     }
     expect(await installer.runsOlder(), isTrue);
@@ -91,7 +100,8 @@ void main() {
   });
 
   /// A spezado that does this when it starts; each start leaves a line in `starts`, what it sets at login in `login`.
-  Installer program(String does) {
+  /// The app waits for it for `patience`.
+  Installer program(String does, {Duration patience = const Duration(minutes: 1)}) {
     final file = File('${support.path}/program')
       ..writeAsStringSync(
         '#!/bin/sh\n'
@@ -99,12 +109,7 @@ void main() {
         'echo "\$\$" >> "${support.path}/starts"\n$does\n',
       );
     Process.runSync('chmod', ['+x', file.path]);
-    return Installer(
-      binaryOverride: file.path,
-      port: 1,
-      patience: const Duration(seconds: 2),
-      prompt: const Duration(milliseconds: 300),
-    );
+    return Installer(binaryOverride: file.path, port: 1, patience: patience, prompt: const Duration(milliseconds: 300));
   }
 
   List<String> starts() => File('${support.path}/starts').readAsLinesSync();
@@ -128,7 +133,8 @@ void main() {
       r'printf "Error: /books\n\nCaused by:\n    the key store of this system: the Keychain: refused\n" >&2; exit 1';
 
   test('a spezado that is refused its key says so at once, and is started again by the next try', () async {
-    final state = await app(program(refused));
+    final installer = program(refused);
+    final state = await app(installer);
     final waited = Stopwatch()..start();
     for (var tries = 1; tries <= 2; tries++) {
       final error = await wrong(() => state.update(atLogin: true));
@@ -136,7 +142,8 @@ void main() {
       expect(state.keychain?.refused, isTrue);
       expect(starts(), hasLength(tries));
     }
-    expect(waited.elapsed, lessThan(const Duration(seconds: 2)));
+    // Both tries together took less than the app waits for a single answer: it did not wait for one.
+    expect(waited.elapsed, lessThan(installer.patience));
   }, skip: !Platform.isMacOS);
 
   test('a spezado that ends for another reason says its own', () async {
@@ -152,7 +159,7 @@ void main() {
       const MethodChannel('plugins.it_nomads.com/flutter_secure_storage'),
       (_) async => null,
     );
-    final installer = program('exec sleep 60');
+    final installer = program('exec sleep 600', patience: const Duration(seconds: 2));
     final state = await app(installer);
     addTearDown(() => starts().map(int.parse).forEach(Process.killPid));
     final told = <bool?>[];
@@ -160,6 +167,10 @@ void main() {
     final error = await wrong(() => state.update(atLogin: false));
     expect(error, isA<KeychainException>().having((error) => error.refused, 'refused', isFalse));
     expect(told, contains(false));
+    // It was started, but may not have got as far as saying so.
+    while (!File('${support.path}/starts').existsSync() || starts().isEmpty) {
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    }
     // Only now the person allows it.
     final answers = MockClient((request) async {
       return switch (request.url.path) {
