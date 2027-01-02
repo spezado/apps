@@ -2,7 +2,7 @@
 
 ## [Unreleased]
 
-## [0.6.1] – OPEN
+## [0.6.1] – 2027-01-02
 
 On spezado 0.6.1. The trade tax multiplier of your municipality in the app, and clear words where macOS asks for the keychain.
 
